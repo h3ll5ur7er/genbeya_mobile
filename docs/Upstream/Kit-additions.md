@@ -97,6 +97,18 @@ Then `undo` takes back exactly the last toolbar step. No message changes; the pr
 
 The mobile app's former kit did this: `toolbarStep` in `kit/src/editor.ts` (removed in [[GM-25]]; in this repository's history).
 
+## 5. Open the editor where the reader is
+
+**Why.** US-15: **Edit** on a page should open its Markdown at the place being read, and **Preview** beside the editor should show the place being edited, as desktop's wiki page does when it switches between them (`previewTopLine` and `scrollPreviewToLine` in `markdown/source-lines.ts`, the editor's `topLine`). The kit renders the page in its own scrolled document, so only it knows which source line is at the top, and its editor can't be opened at a line. The phone opens the editor at the top for now ([[GM-16]]).
+
+**Change.** Three optional fields; the protocol stays 1:
+
+- A shown document posts `{ type: "position", path, line }` when its scrolling settles (after 200 ms without scrolling): `line` is `previewTopLine` of the document, a number with a fraction, from 1.
+- `edit` takes `line` (a number, from 1): the editor scrolls so that line is at its top and puts the cursor at its start.
+- `preview` takes `line` the same way, with `scrollPreviewToLine`; and `editorState` carries the editor's `topLine`, so the host can open the preview where the editor is.
+
+**Test.** `protocol.spec.ts`: `position` passes `checkFromKit`, with a line of 0, a string or a missing path it doesn't; `edit` and `preview` pass with `line` and without, not with `"3"`. `e2e:kit`: a long page scrolled to its tenth block posts `position` with that block's line; `edit` with that line shows it at the editor's top; `preview` with an editor's `topLine` shows the same block at the top.
+
 ## Tests
 
 - `protocol.spec.ts`: `outline` passes `checkFromKit` and one with a level of 7, 501 headings or a missing `path` doesn't; `reveal` passes `parseToKit`, one with a number or a 301-character id answers `error`; a `markdown` preview with `checkboxes: false`, `true` and absent passes, with `"no"` doesn't.

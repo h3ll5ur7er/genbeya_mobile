@@ -20,6 +20,7 @@ import { describeLinkItem, formatGenbeyaLink, parseGenbeyaLink } from "genbeya/s
 import { mentionSuggestions, mentionText } from "genbeya/src/client/app/editor/mention-suggestions";
 import { dateSuggestions } from "genbeya/src/client/app/editor/smart-dates";
 import { referenceCandidates } from "genbeya/src/client/app/markdown/references";
+import { pageName, pageNameProblem, pagePath } from "genbeya/src/client/app/features/wiki/wiki-pages";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -27,7 +28,7 @@ import { join } from "node:path";
 
 export interface Case {
   readonly id: string;
-  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates";
+  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name";
   readonly input: Record<string, any>;
 }
 
@@ -165,6 +166,21 @@ function run(c: Case): unknown {
       return { output: [...i.strings].sort((a: string, b: string) => a.localeCompare(b)) };
     case "file.tree":
       return { output: buildFileTree(i.files) };
+    case "page.name": {
+      // A name typed into New page (wiki-actions.ts createPage): its file, why
+      // it is refused, the new page's title and text; and the name a page
+      // under `parent` starts from.
+      const settings = { wikiRoot: i.root, wikiHome: "Home.md" } as any;
+      return {
+        output: {
+          names: i.names.map((name: string) => {
+            const path = pagePath(i.root, name);
+            return { path, problem: pageNameProblem(name), page: wiki.isPage(path, settings), title: wiki.titleOf(path), text: wiki.newPage(path) };
+          }),
+          parents: i.parents.map((parent: string) => `${pageName(parent, i.root)}/`),
+        },
+      };
+    }
     case "wiki.tree": {
       const settings = { wikiRoot: i.wikiRoot, wikiHome: i.wikiHome };
       return { output: { tree: wiki.tree(i.files, settings), pages: wiki.pages(i.files, settings) } };

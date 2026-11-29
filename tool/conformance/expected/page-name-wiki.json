@@ -1,0 +1,167 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "names": [
+      {
+        "path": "wiki/pages/Setup.md",
+        "problem": null,
+        "page": true,
+        "title": "Setup",
+        "text": "# Setup\n\n"
+      },
+      {
+        "path": "wiki/pages/Guide/Setup.md",
+        "problem": null,
+        "page": true,
+        "title": "Setup",
+        "text": "# Setup\n\n"
+      },
+      {
+        "path": "wiki/pages/Guide/Setup.md",
+        "problem": null,
+        "page": true,
+        "title": "Setup",
+        "text": "# Setup\n\n"
+      },
+      {
+        "path": "wiki/pages/Guide/Setup.md",
+        "problem": null,
+        "page": true,
+        "title": "Setup",
+        "text": "# Setup\n\n"
+      },
+      {
+        "path": "wiki/pages/Release-notes.md",
+        "problem": null,
+        "page": true,
+        "title": "Release notes",
+        "text": "# Release notes\n\n"
+      },
+      {
+        "path": "wiki/pages/Notes 2026.md",
+        "problem": null,
+        "page": true,
+        "title": "Notes 2026",
+        "text": "# Notes 2026\n\n"
+      },
+      {
+        "path": "wiki/pages/Ünïcode Seite.md",
+        "problem": null,
+        "page": true,
+        "title": "Ünïcode Seite",
+        "text": "# Ünïcode Seite\n\n"
+      },
+      {
+        "path": "wiki/pages/a/../b.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "b",
+        "text": "# b\n\n"
+      },
+      {
+        "path": "wiki/pages/./x.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "x",
+        "text": "# x\n\n"
+      },
+      {
+        "path": "wiki/pages/...md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "..",
+        "text": "# ..\n\n"
+      },
+      {
+        "path": "wiki/pages/x/..md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": ".",
+        "text": "# .\n\n"
+      },
+      {
+        "path": "wiki/pages/x:y.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "x:y",
+        "text": "# x:y\n\n"
+      },
+      {
+        "path": "wiki/pages/what?.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "what?",
+        "text": "# what?\n\n"
+      },
+      {
+        "path": "wiki/pages/a\\b.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "a\\b",
+        "text": "# a\\b\n\n"
+      },
+      {
+        "path": "wiki/pages/<b>.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "<b>",
+        "text": "# <b>\n\n"
+      },
+      {
+        "path": "wiki/pages/x|y.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "x|y",
+        "text": "# x|y\n\n"
+      },
+      {
+        "path": "wiki/pages/\"q\".md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "\"q\"",
+        "text": "# \"q\"\n\n"
+      },
+      {
+        "path": "wiki/pages/star*.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "star*",
+        "text": "# star*\n\n"
+      },
+      {
+        "path": "wiki/pages/.md",
+        "problem": null,
+        "page": true,
+        "title": "",
+        "text": "# \n\n"
+      },
+      {
+        "path": "wiki/pages/  spaced  .md",
+        "problem": null,
+        "page": true,
+        "title": "  spaced  ",
+        "text": "#   spaced  \n\n"
+      },
+      {
+        "path": "wiki/pages/dot.in.name.md",
+        "problem": null,
+        "page": true,
+        "title": "dot.in.name",
+        "text": "# dot.in.name\n\n"
+      },
+      {
+        "path": "wiki/pages/UPPER.md",
+        "problem": null,
+        "page": true,
+        "title": "UPPER",
+        "text": "# UPPER\n\n"
+      }
+    ],
+    "parents": [
+      "Home/",
+      "Guide/",
+      "Guide/Setup/",
+      "Guide/Deep/Page/"
+    ]
+  }
+}

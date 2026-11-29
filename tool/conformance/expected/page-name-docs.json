@@ -1,0 +1,167 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "names": [
+      {
+        "path": "docs/Setup.md",
+        "problem": null,
+        "page": true,
+        "title": "Setup",
+        "text": "# Setup\n\n"
+      },
+      {
+        "path": "docs/Guide/Setup.md",
+        "problem": null,
+        "page": true,
+        "title": "Setup",
+        "text": "# Setup\n\n"
+      },
+      {
+        "path": "docs/Guide/Setup.md",
+        "problem": null,
+        "page": true,
+        "title": "Setup",
+        "text": "# Setup\n\n"
+      },
+      {
+        "path": "docs/Guide/Setup.md",
+        "problem": null,
+        "page": true,
+        "title": "Setup",
+        "text": "# Setup\n\n"
+      },
+      {
+        "path": "docs/Release-notes.md",
+        "problem": null,
+        "page": true,
+        "title": "Release notes",
+        "text": "# Release notes\n\n"
+      },
+      {
+        "path": "docs/Notes 2026.md",
+        "problem": null,
+        "page": true,
+        "title": "Notes 2026",
+        "text": "# Notes 2026\n\n"
+      },
+      {
+        "path": "docs/Ünïcode Seite.md",
+        "problem": null,
+        "page": true,
+        "title": "Ünïcode Seite",
+        "text": "# Ünïcode Seite\n\n"
+      },
+      {
+        "path": "docs/a/../b.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "b",
+        "text": "# b\n\n"
+      },
+      {
+        "path": "docs/./x.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "x",
+        "text": "# x\n\n"
+      },
+      {
+        "path": "docs/...md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "..",
+        "text": "# ..\n\n"
+      },
+      {
+        "path": "docs/x/..md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": ".",
+        "text": "# .\n\n"
+      },
+      {
+        "path": "docs/x:y.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "x:y",
+        "text": "# x:y\n\n"
+      },
+      {
+        "path": "docs/what?.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "what?",
+        "text": "# what?\n\n"
+      },
+      {
+        "path": "docs/a\\b.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "a\\b",
+        "text": "# a\\b\n\n"
+      },
+      {
+        "path": "docs/<b>.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "<b>",
+        "text": "# <b>\n\n"
+      },
+      {
+        "path": "docs/x|y.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "x|y",
+        "text": "# x|y\n\n"
+      },
+      {
+        "path": "docs/\"q\".md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "\"q\"",
+        "text": "# \"q\"\n\n"
+      },
+      {
+        "path": "docs/star*.md",
+        "problem": "Use letters, digits, spaces, dashes and / for nesting.",
+        "page": true,
+        "title": "star*",
+        "text": "# star*\n\n"
+      },
+      {
+        "path": "docs/.md",
+        "problem": null,
+        "page": true,
+        "title": "",
+        "text": "# \n\n"
+      },
+      {
+        "path": "docs/  spaced  .md",
+        "problem": null,
+        "page": true,
+        "title": "  spaced  ",
+        "text": "#   spaced  \n\n"
+      },
+      {
+        "path": "docs/dot.in.name.md",
+        "problem": null,
+        "page": true,
+        "title": "dot.in.name",
+        "text": "# dot.in.name\n\n"
+      },
+      {
+        "path": "docs/UPPER.md",
+        "problem": null,
+        "page": true,
+        "title": "UPPER",
+        "text": "# UPPER\n\n"
+      }
+    ],
+    "parents": [
+      "Home/",
+      "Guide/",
+      "Guide/Setup/",
+      "Guide/Deep/Page/"
+    ]
+  }
+}

@@ -321,6 +321,26 @@ class FakeKit {
     _send({'type': 'save', 'path': edit.path, 'hash': edit.hash, 'text': text});
   }
 
+  /// What the editor sends when typing pauses.
+  void draft(String text) {
+    final edit = host.editing!;
+    _send({
+      'type': 'draft',
+      'path': edit.path,
+      'hash': edit.hash,
+      'text': text,
+    });
+  }
+
+  /// The editor's state: whether its text differs from what it was given.
+  void editorState({required bool dirty}) => _send({
+    'type': 'editorState',
+    'path': host.editing!.path,
+    'dirty': dirty,
+    'selection': {'from': 0, 'to': 0},
+    'completing': false,
+  });
+
   /// A followed link.
   void follow(Map<String, Object?> link) =>
       _send({'type': 'follow', 'link': link});

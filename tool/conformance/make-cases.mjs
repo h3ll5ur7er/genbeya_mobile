@@ -73,6 +73,14 @@ for (const set of readdirSync(join(here, "fixtures/pages")).sort()) {
     }
   }
 }
+// New page: names as typed, at the wiki root and below a page.
+{
+  const names = ["Setup", "Guide/Setup", "/Guide/Setup/", "Guide/Setup.md", "Release-notes", "Notes 2026", "Ünïcode Seite", "a/../b", "./x", "..", "x/.", "x:y", "what?", "a\\b", "<b>", "x|y", "\"q\"", "star*", "", "  spaced  ", "dot.in.name", "UPPER.MD"];
+  const parents = ["docs/Home.md", "docs/Guide.md", "docs/Guide/Setup.md", "docs/Guide/Deep/Page.MD"];
+  add("page-name-docs", "page.name", { root: "docs", names, parents });
+  add("page-name-wiki", "page.name", { root: "wiki/pages", names, parents: parents.map((p) => p.replace(/^docs/, "wiki/pages")) });
+}
+
 function descriptionOf(content) {
   const raw = content.replace(/^\uFEFF/, "");
   const front = /^---\r?\n([\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/.exec(raw);

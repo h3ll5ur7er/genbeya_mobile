@@ -43,15 +43,19 @@ void main() {
     expect(kit.host.document?.path, 'docs/Guide.md');
   });
 
-  testWidgets('a missing page and a file say what they are', (tester) async {
+  testWidgets('a missing page offers to create it, named after the reference', (
+    tester,
+  ) async {
     final s = story();
     final kit = await home(tester, s);
     kit.follow({'kind': 'missing', 'title': 'Meeting notes'});
     await Story.settle(tester);
-    expect(
-      find.textContaining('"Meeting notes" has no page yet'),
-      findsOneWidget,
-    );
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('New page'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Meeting notes'), findsOneWidget);
+    // Cancelled, nothing is written (creating it: US-16).
+    await tester.tap(find.text('Cancel'));
+    await Story.settle(tester);
+    expect(find.text('New page'), findsNothing);
+    expect(s.git.messages, isEmpty);
   });
 }

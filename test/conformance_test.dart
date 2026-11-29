@@ -395,6 +395,27 @@ Map<String, Object?> _run(String kind, Map<String, Object?> input) {
         return {
           'output': [for (final node in buildFileTree(files)) node.toJson()],
         };
+      case 'page.name':
+        final root = input['root']! as String;
+        return {
+          'output': {
+            'names': [
+              for (final name in (input['names']! as List).cast<String>())
+                if (pagePath(root, name) case final path)
+                  {
+                    'path': path,
+                    'problem': pageNameProblem(name),
+                    'page': _wiki.isPage(path, wikiRoot: root),
+                    'title': _wiki.titleOf(path),
+                    'text': _wiki.newPage(path),
+                  },
+            ],
+            'parents': [
+              for (final parent in (input['parents']! as List).cast<String>())
+                '${pageName(parent, root)}/',
+            ],
+          },
+        };
       case 'wiki.tree':
         final files = (input['files']! as List).cast<String>();
         final wikiRoot = input['wikiRoot']! as String;

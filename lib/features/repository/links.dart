@@ -2,16 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../access/kit/kit_protocol.dart';
-import '../../contracts/model.dart';
+import '../../engines/wiki_engine.dart';
+export '../../engines/wiki_engine.dart' show wikiPages;
 import '../../managers/repository_model.dart';
 import '../../managers/repository_session.dart';
+import '../wiki/new_page.dart';
 import 'task_view_screen.dart';
 import 'wiki_screen.dart';
-
-/// Every page path of a wiki tree.
-List<String> wikiPages(List<WikiNode> nodes) => [
-  for (final node in nodes) ...[?node.path, ...wikiPages(node.children)],
-];
 
 /// Where a link to a repository file leads.
 enum FileTarget { task, page, file }
@@ -39,9 +36,19 @@ void followLink(
     case ExternalLink(:final url):
       launchUrl(url, mode: LaunchMode.externalApplication);
     case MissingPage(:final title):
-      say(
-        '"$title" has no page yet. Creating pages comes with editing (GM-16).',
-      );
+      // As desktop: New page, with the reference's title as the name.
+      final record = session.record;
+      if (record == null) return say('"$title" has no page yet.');
+      askNewPage(context, record, session, initial: title).then((page) {
+        if (page == null || !context.mounted) return;
+        if (openPage != null) return openPage(page.path, null);
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                WikiScreen(session: session, initialPage: page.path),
+          ),
+        );
+      });
     case PersonLink(:final handle):
       final person = state.people
           .where((p) => p.handle.toLowerCase() == handle.toLowerCase())

@@ -33,6 +33,8 @@ Every story that is built has a test that follows its steps ([[GM-32]]): a widge
 | US-11 | `test/stories/us_11_capture_task_test.dart` |
 | US-12 | `test/stories/us_12_answer_comment_test.dart` |
 | US-14 | `test/stories/us_14_reassign_test.dart` |
+| US-15 | `test/stories/us_15_fix_typo_test.dart` (the editor opens at the top until [[Kit additions#5-open-the-editor-where-the-reader-is]]) |
+| US-16 | `test/stories/us_16_meeting_notes_test.dart` |
 | US-22 | `test/sync_flow_test.dart` (through the core), and the merge rules in `test/task_merge_test.dart` |
 | US-23 | `test/sync_flow_test.dart` (through the core: the rescue, the desktop's merge, the deletion), `test/stories/us_23_rescue_test.dart` (the banner) |
 | US-24 | `test/stories/us_24_own_branch_test.dart`, and `test/sync_flow_test.dart` against a remote that refuses |
@@ -199,7 +201,7 @@ Every story that is built has a test that follows its steps ([[GM-32]]): a widge
 **As a** newcomer, **I want** to fix a mistake I notice in a page right there, **so that** the next reader doesn't trip over it.
 
 - **Edit** opens the page's Markdown at the place I was reading.
-- **Save** writes the file with its line endings and makes one commit; **Cancel** asks before throwing edits away.
+- **Save** writes the file and makes one commit; **Cancel** asks before throwing edits away.
 - Unsaved edits survive the app going to the background.
 
 **Must** · [[GM-16]]

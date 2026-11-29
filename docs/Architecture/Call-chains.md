@@ -191,7 +191,7 @@ Stories: US-15, US-16, US-18.
 1. **Edit** → the kit's editor gets the page text and its hash.
 2. Typing `[[`, `@` or `//` → the kit completes from the context it already has, as VS Code's webview does: no round trip per keystroke ([[Kit build]]).
 3. Every few seconds, and when the app goes to the background, the kit sends `draft(text)` → the drafts store keeps it in app storage, outside the repository, keyed by path and base hash.
-4. **Save** → `content.write(ws, path, text, expectedHash)` → C4's chain: queue, hash check, atomic write with the file's line endings and byte order mark, journal, commit.
+4. **Save** → `content.write(ws, path, text, expectedHash)` → C4's chain: queue, hash check, atomic write of the editor's text, journal, commit.
 5. On reopening, a draft whose base hash still matches is offered back; one whose page changed meanwhile is offered next to the current text, never written over it.
 6. **Photo** → the phone shrinks the image to 1600 pixels and strips its location and camera metadata before anything is written, shows its size, then writes it to the wiki's `images/` folder and its reference into the page, in one commit (C4's chain, [[Attached images]]).
 

@@ -10,6 +10,9 @@ import '../../managers/repository_session.dart';
 import '../kit/kit_view.dart';
 import '../../contracts/clones.dart';
 import '../tasks/task_editing.dart';
+import '../../engines/wiki_engine.dart';
+import '../wiki/new_page.dart';
+import '../wiki/page_edit_screen.dart';
 import 'changes_screen.dart';
 import 'links.dart';
 import 'search_screen.dart';
@@ -173,6 +176,43 @@ class _WikiScreenState extends ConsumerState<WikiScreen> {
     }
   }
 
+  Future<void> _edit() async {
+    final record = _session.record;
+    final page = _page;
+    if (record == null || page == null) return;
+    // The latest version: the page may have changed since it was shown.
+    final current = await _session.page(page.path);
+    if (!mounted) return;
+    final saved = await Navigator.of(context).push<KitPage>(
+      MaterialPageRoute(
+        builder: (_) =>
+            PageEditScreen(record: record, session: _session, page: current),
+      ),
+    );
+    if (saved != null && mounted && _page?.path == saved.path) {
+      setState(() => _page = saved);
+      _host.show(saved);
+    }
+  }
+
+  /// New page: below [parent] when given, else at the wiki's root; or the
+  /// page named [name] (the home page of an empty wiki).
+  Future<void> _newPage({String? parent, String name = ''}) async {
+    final record = _session.record;
+    if (record == null) return;
+    final root = _session.state!.settings.wikiRoot;
+    final page = await askNewPage(
+      context,
+      record,
+      _session,
+      initial: parent == null ? name : '${pageName(parent, root)}/',
+    );
+    if (page != null && mounted) {
+      setState(() {}); // The tree has the page now.
+      await _open(page.path);
+    }
+  }
+
   /// The page's place: the titles of the pages above it in the tree.
   List<String> _breadcrumb() {
     final path = _page?.path;
@@ -265,6 +305,26 @@ class _WikiScreenState extends ConsumerState<WikiScreen> {
                 icon: const Icon(Icons.toc),
                 onPressed: _showOutline,
               ),
+            if (_session.record != null && page != null)
+              IconButton(
+                tooltip: 'Edit',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: _edit,
+              ),
+            if (_session.record != null)
+              PopupMenuButton<String>(
+                tooltip: 'More',
+                onSelected: (action) =>
+                    _newPage(parent: action == 'subpage' ? page?.path : null),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: 'page', child: Text('New page')),
+                  if (page != null)
+                    const PopupMenuItem(
+                      value: 'subpage',
+                      child: Text('New subpage'),
+                    ),
+                ],
+              ),
           ],
         ),
         drawer: widget.initialPage != null
@@ -291,7 +351,23 @@ class _WikiScreenState extends ConsumerState<WikiScreen> {
         body: _problem != null
             ? Padding(padding: const EdgeInsets.all(24), child: Text(_problem!))
             : page == null && _homePage() == null
-            ? const Center(child: Text('This wiki has no pages yet.'))
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('This wiki has no pages yet.'),
+                    if (_session.record != null) ...[
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: () =>
+                            _newPage(name: _session.state!.settings.wikiHome),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Create the home page'),
+                      ),
+                    ],
+                  ],
+                ),
+              )
             : KitView(host: _host),
       ),
     );

@@ -1,0 +1,37 @@
+{
+  "id": "page-name-docs",
+  "kind": "page.name",
+  "input": {
+    "root": "docs",
+    "names": [
+      "Setup",
+      "Guide/Setup",
+      "/Guide/Setup/",
+      "Guide/Setup.md",
+      "Release-notes",
+      "Notes 2026",
+      "Ünïcode Seite",
+      "a/../b",
+      "./x",
+      "..",
+      "x/.",
+      "x:y",
+      "what?",
+      "a\\b",
+      "<b>",
+      "x|y",
+      "\"q\"",
+      "star*",
+      "",
+      "  spaced  ",
+      "dot.in.name",
+      "UPPER.MD"
+    ],
+    "parents": [
+      "docs/Home.md",
+      "docs/Guide.md",
+      "docs/Guide/Setup.md",
+      "docs/Guide/Deep/Page.MD"
+    ]
+  }
+}

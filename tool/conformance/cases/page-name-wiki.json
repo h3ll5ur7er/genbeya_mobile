@@ -1,0 +1,37 @@
+{
+  "id": "page-name-wiki",
+  "kind": "page.name",
+  "input": {
+    "root": "wiki/pages",
+    "names": [
+      "Setup",
+      "Guide/Setup",
+      "/Guide/Setup/",
+      "Guide/Setup.md",
+      "Release-notes",
+      "Notes 2026",
+      "Ünïcode Seite",
+      "a/../b",
+      "./x",
+      "..",
+      "x/.",
+      "x:y",
+      "what?",
+      "a\\b",
+      "<b>",
+      "x|y",
+      "\"q\"",
+      "star*",
+      "",
+      "  spaced  ",
+      "dot.in.name",
+      "UPPER.MD"
+    ],
+    "parents": [
+      "wiki/pages/Home.md",
+      "wiki/pages/Guide.md",
+      "wiki/pages/Guide/Setup.md",
+      "wiki/pages/Guide/Deep/Page.MD"
+    ]
+  }
+}

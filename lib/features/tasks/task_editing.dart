@@ -5,6 +5,8 @@ import '../../contracts/clones.dart';
 import '../../contracts/model.dart';
 import '../../engines/content_layout.dart';
 import '../../engines/task_engine.dart';
+import '../../access/storage/json_store.dart';
+import '../../managers/drafts.dart';
 import '../../managers/repository_session.dart';
 import '../../managers/page_writer.dart';
 import '../../managers/task_writer.dart';
@@ -30,6 +32,15 @@ final pageWriterProvider = FutureProvider.family<PageWriter, CloneRecord>((
   final session = await ref.watch(sessionProvider(record).future);
   final work = await ref.watch(workProvider(record).future);
   return PageWriter(session: session, writer: work.writer);
+});
+
+/// A clone's unsaved editor text.
+final draftsProvider = FutureProvider.family<Drafts, CloneRecord>((
+  ref,
+  record,
+) async {
+  final manager = await ref.watch(repositoriesManagerProvider.future);
+  return Drafts(JsonStore(manager.stateFile('drafts', record.id)));
 });
 
 /// What a change needs from the screen that asked for it, taken when it

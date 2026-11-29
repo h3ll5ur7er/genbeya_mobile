@@ -26,6 +26,7 @@ class EditorToolbar extends StatelessWidget {
             button('I', 'italic', tooltip: 'Italic'),
             button('•', 'list', tooltip: 'List'),
             button('☐', 'checkbox', tooltip: 'Checkbox'),
+            button('🔗', 'link', tooltip: 'Link'),
             button('[[', 'insert:[[', tooltip: 'Reference'),
             button('@', 'insert:@', tooltip: 'Mention'),
             button('//', 'insert://', tooltip: 'Date'),

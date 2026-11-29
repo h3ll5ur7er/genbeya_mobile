@@ -113,3 +113,26 @@ class WikiEngine {
         : [(from, to)];
   }
 }
+
+/// A page's name relative to the wiki folder, without `.md`, as New page
+/// shows it (`pageName` in wiki-pages.ts).
+String pageName(String path, String root) => path
+    .substring(root.length + 1)
+    .replaceFirst(RegExp(r'\.md$', caseSensitive: false), '');
+
+/// Why a typed page name is refused, or null (`pageNameProblem`).
+String? pageNameProblem(String value) =>
+    RegExp(r'(^|/)\.\.?($|/)').hasMatch(value) ||
+        RegExp(r'[\\:*?"<>|]').hasMatch(value)
+    ? 'Use letters, digits, spaces, dashes and / for nesting.'
+    : null;
+
+/// The page file of a typed name: `Guide/Setup` → `docs/Guide/Setup.md`
+/// (`pagePath`).
+String pagePath(String root, String name) =>
+    '$root/${name.replaceAll(RegExp(r'^/+|/+$'), '').replaceFirst(RegExp(r'\.md$', caseSensitive: false), '')}.md';
+
+/// Every page path of a wiki tree.
+List<String> wikiPages(List<WikiNode> nodes) => [
+  for (final node in nodes) ...[?node.path, ...wikiPages(node.children)],
+];
