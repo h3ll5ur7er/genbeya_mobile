@@ -42,17 +42,26 @@ class ContentWriter {
     return result;
   }
 
-  /// Writes [files] (null deletes one) as one commit per place they live in,
-  /// named [message]; the last commit's ID.
+  /// Writes [files] (null deletes one) and [binary] files, such as images,
+  /// as one commit per place they live in, named [message]; the last
+  /// commit's ID.
   Future<String> write(
     RepositoryState state,
     Map<String, String?> files,
-    String message,
-  ) => _serial(() async {
+    String message, {
+    Map<String, Uint8List> binary = const {},
+  }) => _serial(() async {
     final settings = state.settings;
-    final onBranch = <String, String?>{};
-    final inCheckout = <String, String?>{};
-    for (final e in files.entries) {
+    final onBranch = <String, Uint8List?>{};
+    final inCheckout = <String, Uint8List?>{};
+    final all = <String, Uint8List?>{
+      for (final e in files.entries)
+        e.key: e.value == null
+            ? null
+            : Uint8List.fromList(utf8.encode(e.value!)),
+      ...binary,
+    };
+    for (final e in all.entries) {
       final area = contentAreaOf(
         e.key,
         wikiRoot: settings.wikiRoot,
@@ -70,12 +79,7 @@ class ContentWriter {
     if (onBranch.isNotEmpty) {
       last = await git.commitOntoBranch(
         state.place.branch!,
-        {
-          for (final e in onBranch.entries)
-            e.key: e.value == null
-                ? null
-                : Uint8List.fromList(utf8.encode(e.value!)),
-        },
+        onBranch,
         message,
         who,
       );
@@ -114,7 +118,7 @@ class ContentWriter {
   });
 
   /// Writes a file atomically: a temporary file, then a rename.
-  Future<void> _writeFile(String path, String? content) async {
+  Future<void> _writeFile(String path, Uint8List? content) async {
     final file = File('$dir/$path');
     if (content == null) {
       if (file.existsSync()) await file.delete();
@@ -130,7 +134,7 @@ class ContentWriter {
     }
     await file.parent.create(recursive: true);
     final temporary = File('${file.path}.genbeya-tmp');
-    await temporary.writeAsBytes(utf8.encode(content), flush: true);
+    await temporary.writeAsBytes(content, flush: true);
     await temporary.rename(file.path);
   }
 }

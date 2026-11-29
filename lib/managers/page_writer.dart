@@ -4,8 +4,11 @@
 /// save, `Create page <title>` for a new page.
 library;
 
+import 'dart:typed_data';
+
 import '../access/kit/kit_host.dart';
 import '../engines/checkbox_engine.dart';
+import '../engines/repository_path.dart';
 import '../engines/wiki_engine.dart';
 import 'content_writer.dart';
 import 'repository_model.dart';
@@ -19,17 +22,33 @@ class PageWriter {
   final ContentWriter writer;
 
   /// Saves [text] as the page at [path], which the editor opened at
-  /// [baseHash]; the page as saved. Throws [ChangedMeanwhileException] when
+  /// [baseHash], with the [images] added meanwhile (by path) that it still
+  /// links to, in one commit; the page as saved. Throws [ChangedMeanwhileException] when
   /// it changed since.
-  Future<KitPage> save(String path, String baseHash, String text) async {
+  Future<KitPage> save(
+    String path,
+    String baseHash,
+    String text, {
+    Map<String, Uint8List> images = const {},
+  }) async {
     final original = await session.readText(path);
     if (fileHash(original) != baseHash) {
       throw const ChangedMeanwhileException(
         'This page changed meanwhile. Your text is kept as a draft: open the page again to compare.',
       );
     }
-    if (text != original) {
-      await writer.write(session.state!, {path: text}, 'Edit $path');
+    // Images go along only while the text still shows them.
+    final shown = {
+      for (final e in images.entries)
+        if (text.contains(relativeLinkPath(path, e.key))) e.key: e.value,
+    };
+    if (text != original || shown.isNotEmpty) {
+      await writer.write(
+        session.state!,
+        {path: text},
+        'Edit $path',
+        binary: shown,
+      );
       await session.load();
     }
     return session.page(path);

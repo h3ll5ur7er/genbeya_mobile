@@ -21,6 +21,7 @@ import { mentionSuggestions, mentionText } from "genbeya/src/client/app/editor/m
 import { dateSuggestions } from "genbeya/src/client/app/editor/smart-dates";
 import { referenceCandidates } from "genbeya/src/client/app/markdown/references";
 import { pageName, pageNameProblem, pagePath } from "genbeya/src/client/app/features/wiki/wiki-pages";
+import { relativeLinkPath, resolveLinkPath } from "genbeya/src/utilities/repository-path";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,7 +29,7 @@ import { join } from "node:path";
 
 export interface Case {
   readonly id: string;
-  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name";
+  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative";
   readonly input: Record<string, any>;
 }
 
@@ -166,6 +167,15 @@ function run(c: Case): unknown {
       return { output: [...i.strings].sort((a: string, b: string) => a.localeCompare(b)) };
     case "file.tree":
       return { output: buildFileTree(i.files) };
+    case "link.relative": {
+      // The link from a file to another, and where desktop resolves it back to.
+      return {
+        output: i.pairs.map(([from, to]: [string, string]) => {
+          const link = relativeLinkPath(from, to);
+          return { link, resolved: resolveLinkPath(from, link), fromRoot: resolveLinkPath(from, `/${to}`) };
+        }),
+      };
+    }
     case "page.name": {
       // A name typed into New page (wiki-actions.ts createPage): its file, why
       // it is refused, the new page's title and text; and the name a page

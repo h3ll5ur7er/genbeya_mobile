@@ -12,6 +12,7 @@ import 'package:genbeya_mobile/engines/people.dart';
 import 'package:genbeya_mobile/engines/people_engine.dart';
 import 'package:genbeya_mobile/engines/remote_url.dart';
 import 'package:genbeya_mobile/engines/search_engine.dart';
+import 'package:genbeya_mobile/engines/repository_path.dart';
 import 'package:genbeya_mobile/engines/wiki_engine.dart';
 import 'package:genbeya_mobile/engines/js.dart';
 import 'package:genbeya_mobile/engines/settings_engine.dart';
@@ -394,6 +395,22 @@ Map<String, Object?> _run(String kind, Map<String, Object?> input) {
         final files = (input['files']! as List).cast<String>();
         return {
           'output': [for (final node in buildFileTree(files)) node.toJson()],
+        };
+      case 'link.relative':
+        return {
+          'output': [
+            for (final pair in (input['pairs']! as List).cast<List>())
+              if ((pair[0] as String, pair[1] as String) case (
+                final from,
+                final to,
+              ))
+                if (relativeLinkPath(from, to) case final link)
+                  {
+                    'link': link,
+                    'resolved': resolveLinkPath(from, link),
+                    'fromRoot': resolveLinkPath(from, '/$to'),
+                  },
+          ],
         };
       case 'page.name':
         final root = input['root']! as String;

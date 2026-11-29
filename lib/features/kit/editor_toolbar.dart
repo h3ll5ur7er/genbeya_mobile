@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 /// The row above the keyboard of the kit editor: formatting, references, mentions.
 class EditorToolbar extends StatelessWidget {
-  const EditorToolbar({super.key, required this.onCommand});
+  const EditorToolbar({super.key, required this.onCommand, this.onPhoto});
 
   /// `bold`, `italic`, `heading`, `list`, `checkbox`, `link`, `undo`, `redo`,
   /// or `insert:<text>`.
   final void Function(String command) onCommand;
+
+  /// Adds a photo, where the editor's text can have one (pages).
+  final VoidCallback? onPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,12 @@ class EditorToolbar extends StatelessWidget {
             button('[[', 'insert:[[', tooltip: 'Reference'),
             button('@', 'insert:@', tooltip: 'Mention'),
             button('//', 'insert://', tooltip: 'Date'),
+            if (onPhoto != null)
+              IconButton(
+                tooltip: 'Photo',
+                onPressed: onPhoto,
+                icon: const Icon(Icons.add_a_photo_outlined, size: 20),
+              ),
             button('↶', 'undo', tooltip: 'Undo'),
             button('↷', 'redo', tooltip: 'Redo'),
           ],

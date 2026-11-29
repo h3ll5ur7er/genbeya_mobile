@@ -6,9 +6,20 @@
 /// over it.
 library;
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import '../access/storage/json_store.dart';
 
-typedef Draft = ({String path, String baseHash, String text, DateTime at});
+typedef Draft = ({
+  String path,
+  String baseHash,
+  String text,
+  DateTime at,
+
+  /// Images added to the text and not committed yet, by path.
+  Map<String, Uint8List> images,
+});
 
 class Drafts {
   Drafts(this.store, {DateTime Function()? now}) : _now = now ?? DateTime.now;
@@ -28,11 +39,18 @@ class Drafts {
         'text': final String text,
         'at': final String at,
       }) {
+        final images = (e.value as Map)['images'];
         drafts[e.key] = (
           path: e.key,
           baseHash: baseHash,
           text: text,
           at: DateTime.tryParse(at) ?? DateTime(1970),
+          images: {
+            if (images is Map)
+              for (final i in images.entries)
+                if (i.value is String)
+                  i.key as String: base64Decode(i.value as String),
+          },
         );
       }
     }
@@ -55,6 +73,11 @@ class Drafts {
               'baseHash': d.baseHash,
               'text': d.text,
               'at': d.at.toUtc().toIso8601String(),
+              if (d.images.isNotEmpty)
+                'images': {
+                  for (final i in d.images.entries)
+                    i.key: base64Encode(i.value),
+                },
             },
         });
       });
@@ -62,10 +85,21 @@ class Drafts {
   /// The draft of [path], if there is one.
   Future<Draft?> of(String path) => _serial(() async => (await _all())[path]);
 
-  /// Keeps [text] as the draft of [path], written on the version [baseHash].
-  Future<void> keep(String path, String baseHash, String text) => _change(
-    (drafts) =>
-        drafts[path] = (path: path, baseHash: baseHash, text: text, at: _now()),
+  /// Keeps [text] as the draft of [path], written on the version
+  /// [baseHash], with the [images] it adds.
+  Future<void> keep(
+    String path,
+    String baseHash,
+    String text, {
+    Map<String, Uint8List> images = const {},
+  }) => _change(
+    (drafts) => drafts[path] = (
+      path: path,
+      baseHash: baseHash,
+      text: text,
+      at: _now(),
+      images: images,
+    ),
   );
 
   /// Forgets the draft of [path]: saved, or discarded.

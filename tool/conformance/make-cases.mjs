@@ -73,6 +73,13 @@ for (const set of readdirSync(join(here, "fixtures/pages")).sort()) {
     }
   }
 }
+// Links from a page to an image in the wiki's images folder, and others.
+{
+  const pages = ["docs/Home.md", "docs/Guide/Setup.md", "docs/Guide/Deep/Page.md", "Home.md", "wiki/pages/A.md", "docs/images.md"];
+  const images = ["docs/images/2026-11-29-board.jpg", "images/2026-11-29-photo.jpg", "wiki/pages/images/x.png", "docs/Guide/images/y.png", "tasks/.images/GM-14/2026-11-21-login.png"];
+  add("link-relative", "link.relative", { pairs: pages.flatMap((page) => images.map((image) => [page, image])) });
+}
+
 // New page: names as typed, at the wiki root and below a page.
 {
   const names = ["Setup", "Guide/Setup", "/Guide/Setup/", "Guide/Setup.md", "Release-notes", "Notes 2026", "Ünïcode Seite", "a/../b", "./x", "..", "x/.", "x:y", "what?", "a\\b", "<b>", "x|y", "\"q\"", "star*", "", "  spaced  ", "dot.in.name", "UPPER.MD"];

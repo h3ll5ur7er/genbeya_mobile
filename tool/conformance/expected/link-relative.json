@@ -1,0 +1,155 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": [
+    {
+      "link": "images/2026-11-29-board.jpg",
+      "resolved": "docs/images/2026-11-29-board.jpg",
+      "fromRoot": "docs/images/2026-11-29-board.jpg"
+    },
+    {
+      "link": "../images/2026-11-29-photo.jpg",
+      "resolved": "images/2026-11-29-photo.jpg",
+      "fromRoot": "images/2026-11-29-photo.jpg"
+    },
+    {
+      "link": "../wiki/pages/images/x.png",
+      "resolved": "wiki/pages/images/x.png",
+      "fromRoot": "wiki/pages/images/x.png"
+    },
+    {
+      "link": "Guide/images/y.png",
+      "resolved": "docs/Guide/images/y.png",
+      "fromRoot": "docs/Guide/images/y.png"
+    },
+    {
+      "link": "../tasks/.images/GM-14/2026-11-21-login.png",
+      "resolved": "tasks/.images/GM-14/2026-11-21-login.png",
+      "fromRoot": "tasks/.images/GM-14/2026-11-21-login.png"
+    },
+    {
+      "link": "../images/2026-11-29-board.jpg",
+      "resolved": "docs/images/2026-11-29-board.jpg",
+      "fromRoot": "docs/images/2026-11-29-board.jpg"
+    },
+    {
+      "link": "../../images/2026-11-29-photo.jpg",
+      "resolved": "images/2026-11-29-photo.jpg",
+      "fromRoot": "images/2026-11-29-photo.jpg"
+    },
+    {
+      "link": "../../wiki/pages/images/x.png",
+      "resolved": "wiki/pages/images/x.png",
+      "fromRoot": "wiki/pages/images/x.png"
+    },
+    {
+      "link": "images/y.png",
+      "resolved": "docs/Guide/images/y.png",
+      "fromRoot": "docs/Guide/images/y.png"
+    },
+    {
+      "link": "../../tasks/.images/GM-14/2026-11-21-login.png",
+      "resolved": "tasks/.images/GM-14/2026-11-21-login.png",
+      "fromRoot": "tasks/.images/GM-14/2026-11-21-login.png"
+    },
+    {
+      "link": "../../images/2026-11-29-board.jpg",
+      "resolved": "docs/images/2026-11-29-board.jpg",
+      "fromRoot": "docs/images/2026-11-29-board.jpg"
+    },
+    {
+      "link": "../../../images/2026-11-29-photo.jpg",
+      "resolved": "images/2026-11-29-photo.jpg",
+      "fromRoot": "images/2026-11-29-photo.jpg"
+    },
+    {
+      "link": "../../../wiki/pages/images/x.png",
+      "resolved": "wiki/pages/images/x.png",
+      "fromRoot": "wiki/pages/images/x.png"
+    },
+    {
+      "link": "../images/y.png",
+      "resolved": "docs/Guide/images/y.png",
+      "fromRoot": "docs/Guide/images/y.png"
+    },
+    {
+      "link": "../../../tasks/.images/GM-14/2026-11-21-login.png",
+      "resolved": "tasks/.images/GM-14/2026-11-21-login.png",
+      "fromRoot": "tasks/.images/GM-14/2026-11-21-login.png"
+    },
+    {
+      "link": "docs/images/2026-11-29-board.jpg",
+      "resolved": "docs/images/2026-11-29-board.jpg",
+      "fromRoot": "docs/images/2026-11-29-board.jpg"
+    },
+    {
+      "link": "images/2026-11-29-photo.jpg",
+      "resolved": "images/2026-11-29-photo.jpg",
+      "fromRoot": "images/2026-11-29-photo.jpg"
+    },
+    {
+      "link": "wiki/pages/images/x.png",
+      "resolved": "wiki/pages/images/x.png",
+      "fromRoot": "wiki/pages/images/x.png"
+    },
+    {
+      "link": "docs/Guide/images/y.png",
+      "resolved": "docs/Guide/images/y.png",
+      "fromRoot": "docs/Guide/images/y.png"
+    },
+    {
+      "link": "tasks/.images/GM-14/2026-11-21-login.png",
+      "resolved": "tasks/.images/GM-14/2026-11-21-login.png",
+      "fromRoot": "tasks/.images/GM-14/2026-11-21-login.png"
+    },
+    {
+      "link": "../../docs/images/2026-11-29-board.jpg",
+      "resolved": "docs/images/2026-11-29-board.jpg",
+      "fromRoot": "docs/images/2026-11-29-board.jpg"
+    },
+    {
+      "link": "../../images/2026-11-29-photo.jpg",
+      "resolved": "images/2026-11-29-photo.jpg",
+      "fromRoot": "images/2026-11-29-photo.jpg"
+    },
+    {
+      "link": "images/x.png",
+      "resolved": "wiki/pages/images/x.png",
+      "fromRoot": "wiki/pages/images/x.png"
+    },
+    {
+      "link": "../../docs/Guide/images/y.png",
+      "resolved": "docs/Guide/images/y.png",
+      "fromRoot": "docs/Guide/images/y.png"
+    },
+    {
+      "link": "../../tasks/.images/GM-14/2026-11-21-login.png",
+      "resolved": "tasks/.images/GM-14/2026-11-21-login.png",
+      "fromRoot": "tasks/.images/GM-14/2026-11-21-login.png"
+    },
+    {
+      "link": "images/2026-11-29-board.jpg",
+      "resolved": "docs/images/2026-11-29-board.jpg",
+      "fromRoot": "docs/images/2026-11-29-board.jpg"
+    },
+    {
+      "link": "../images/2026-11-29-photo.jpg",
+      "resolved": "images/2026-11-29-photo.jpg",
+      "fromRoot": "images/2026-11-29-photo.jpg"
+    },
+    {
+      "link": "../wiki/pages/images/x.png",
+      "resolved": "wiki/pages/images/x.png",
+      "fromRoot": "wiki/pages/images/x.png"
+    },
+    {
+      "link": "Guide/images/y.png",
+      "resolved": "docs/Guide/images/y.png",
+      "fromRoot": "docs/Guide/images/y.png"
+    },
+    {
+      "link": "../tasks/.images/GM-14/2026-11-21-login.png",
+      "resolved": "tasks/.images/GM-14/2026-11-21-login.png",
+      "fromRoot": "tasks/.images/GM-14/2026-11-21-login.png"
+    }
+  ]
+}

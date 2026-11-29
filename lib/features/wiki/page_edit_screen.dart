@@ -11,6 +11,7 @@ import '../kit/editor_toolbar.dart';
 import '../kit/kit_view.dart';
 import '../repositories/format.dart';
 import '../tasks/task_editing.dart';
+import 'add_photo.dart';
 
 /// A wiki page's Markdown in the kit's editor ([[Experience#wiki]],
 /// [[GM-16]]): the toolbar above the keyboard, **Preview** by swipe or
@@ -48,6 +49,10 @@ class _PageEditScreenState extends ConsumerState<PageEditScreen> {
   /// kit counts its text as saved then, so the screen keeps it unsaved.
   var _unsaved = false;
 
+  /// Photos added and not committed yet, by path: they go with the save,
+  /// when the text still shows them.
+  final _images = <String, Uint8List>{};
+
   /// A draft written on an older version of the page, offered beside it.
   Draft? _older;
   var _opened = false;
@@ -66,12 +71,12 @@ class _PageEditScreenState extends ConsumerState<PageEditScreen> {
       },
       onDraft: (edit, text) {
         _text = text;
-        _drafts.then((d) => d.keep(_path, edit.hash, text));
+        _drafts.then((d) => d.keep(_path, edit.hash, text, images: _images));
         if (_shown == 1) _showPreview();
       },
       onSave: (_, text) => _save(text),
     )..updateContext(widget.session.kitContext());
-    _preview = KitHost(files: widget.session.kitFiles())
+    _preview = KitHost(files: _PendingFiles(widget.session.kitFiles(), _images))
       ..updateContext(widget.session.kitContext());
     _open();
   }
@@ -89,6 +94,7 @@ class _PageEditScreenState extends ConsumerState<PageEditScreen> {
       if (draft.baseHash == page.hash) {
         text = draft.text;
         _unsaved = true;
+        _images.addAll(draft.images);
       } else {
         _older = draft;
       }
@@ -136,7 +142,7 @@ class _PageEditScreenState extends ConsumerState<PageEditScreen> {
       'wiki',
       () async {
         final pages = await ref.read(pageWriterProvider(widget.record).future);
-        return pages.save(_path, widget.page.hash, text);
+        return pages.save(_path, widget.page.hash, text, images: _images);
       },
     );
     final drafts = await _drafts;
@@ -144,7 +150,7 @@ class _PageEditScreenState extends ConsumerState<PageEditScreen> {
       await drafts.drop(_path);
     } else {
       // Not saved: the text stays, here and as a draft on its version.
-      await drafts.keep(_path, widget.page.hash, text);
+      await drafts.keep(_path, widget.page.hash, text, images: _images);
     }
     if (!mounted) return;
     setState(() {
@@ -180,6 +186,23 @@ class _PageEditScreenState extends ConsumerState<PageEditScreen> {
   void _command(String command) => command.startsWith('insert:')
       ? _editor.command('insert', text: command.substring(7))
       : _editor.command(command);
+
+  Future<void> _photo() async {
+    final photo = await addPhoto(
+      context,
+      ref,
+      session: widget.session,
+      page: _path,
+      pending: _images.keys.toSet(),
+    );
+    if (photo == null || !mounted) return;
+    setState(() {
+      _images[photo.path] = photo.bytes;
+      _unsaved = true;
+    });
+    _editor.command('insert', text: photo.reference);
+    await (await _drafts).keep(_path, widget.page.hash, _text, images: _images);
+  }
 
   void _showPreview() => _preview.show(
     KitPage(
@@ -340,11 +363,34 @@ class _PageEditScreenState extends ConsumerState<PageEditScreen> {
                         ],
                       ),
               ),
-              if (_shown == 0) EditorToolbar(onCommand: _command),
+              if (_shown == 0)
+                EditorToolbar(onCommand: _command, onPhoto: _photo),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// The page's files for the preview, with the photos not committed yet.
+class _PendingFiles implements KitFiles {
+  _PendingFiles(this._files, this._pending);
+
+  final KitFiles _files;
+  final Map<String, Uint8List> _pending;
+
+  @override
+  Future<Uint8List> image(String path) async =>
+      _pending[path] ?? await _files.image(path);
+
+  @override
+  Future<String> file(String path) => _files.file(path);
+
+  @override
+  Future<String> fileAt(String path, String revision) =>
+      _files.fileAt(path, revision);
+
+  @override
+  Future<String> planHistory(String? baseline) => _files.planHistory(baseline);
 }

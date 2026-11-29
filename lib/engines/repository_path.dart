@@ -39,3 +39,37 @@ String validateRepositoryPath(Object? value, bool windows) {
 /// True when `path` lies below `root` (a folder path; "" is the repository root).
 bool within(String path, String root) =>
     root == '' || root == '.' || path.startsWith('$root/');
+
+/// Where [target], a link in the file [from], points: relative to its
+/// folder, or from the repository's root when it starts with `/`
+/// (`resolveLinkPath` in repository-path.ts).
+String resolveLinkPath(String from, String target) {
+  final segments = target.startsWith('/')
+      ? <String>[]
+      : (from.split('/')..removeLast());
+  for (final part in target.split('/')) {
+    if (part == '..') {
+      if (segments.isNotEmpty) segments.removeLast();
+    } else if (part.isNotEmpty && part != '.') {
+      segments.add(part);
+    }
+  }
+  return segments.join('/');
+}
+
+/// The relative link from the file [from] to the path [to]
+/// (`relativeLinkPath`).
+String relativeLinkPath(String from, String to) {
+  final folder = from.split('/')..removeLast();
+  final target = to.split('/');
+  var shared = 0;
+  while (shared < folder.length &&
+      shared < target.length - 1 &&
+      folder[shared] == target[shared]) {
+    shared++;
+  }
+  return [
+    for (var i = shared; i < folder.length; i++) '..',
+    ...target.skip(shared),
+  ].join('/');
+}

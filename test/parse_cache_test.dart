@@ -15,7 +15,7 @@ String task(String id, {String status = 'todo', String extra = ''}) =>
 /// and what it imports within lib/, transitively.
 const parsedBy = (
   version: 1,
-  sources: '6e857bfdce147a371dc629905f02c0b073061a7f5c963f0ab107c99c2447a298',
+  sources: '7c382869e62abac29cc8fd4559f8845d64c6db32e4079ba76f9158f339e98c45',
 );
 
 /// [start] and the files under lib/ it imports, transitively, sorted.

@@ -171,7 +171,11 @@ class Story {
     addTearDown(() => root.deleteSync(recursive: true));
   }
 
+  /// More providers to give the app, such as a camera.
+  final more = <Override>[];
+
   List<Override> get overrides => [
+    ...more,
     repositoriesManagerProvider.overrideWith((ref) async => manager),
     sessionProvider.overrideWith((ref, _) async => session),
     workProvider.overrideWith(
