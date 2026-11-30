@@ -364,9 +364,16 @@ class RepositoriesManager {
       false;
 
   /// What the app keeps about each clone outside its folder: the write
-  /// journal, rescue branches, what was parsed, and unsaved editor text
+  /// journal, rescue branches, what was parsed, unsaved editor text and
+  /// recent files
   /// ([stateFile]).
-  static const stateKinds = ['journals', 'rescues', 'parsed', 'drafts'];
+  static const stateKinds = [
+    'journals',
+    'rescues',
+    'parsed',
+    'drafts',
+    'recent',
+  ];
 
   /// The app's file of [kind] (one of [stateKinds]) for the clone [id].
   File stateFile(String kind, String id) => File('${root.path}/$kind/$id.json');

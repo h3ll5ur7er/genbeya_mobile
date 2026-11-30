@@ -1,0 +1,36 @@
+{
+  "id": "file-fragment",
+  "kind": "file.fragment",
+  "input": {
+    "fragments": [
+      null,
+      "",
+      "L10",
+      "L10-L20",
+      "L20-L10",
+      "L10-20",
+      "l3-l4",
+      "L0",
+      "L0-L5",
+      "L10-L",
+      "L-5",
+      "L1x",
+      "L10@v1.0",
+      "L10-L20@abc1234",
+      "@v1.0",
+      "@",
+      "L5@",
+      "@HEAD~2",
+      "@main^",
+      "@a..b",
+      "@-x",
+      "@x:y",
+      "@x@y",
+      "@feature/GM-2",
+      "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "heading",
+      "L10-L20@v1.0@x",
+      " L10"
+    ]
+  }
+}

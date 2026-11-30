@@ -6,6 +6,8 @@ import '../../engines/wiki_engine.dart';
 export '../../engines/wiki_engine.dart' show wikiPages;
 import '../../managers/repository_model.dart';
 import '../../managers/repository_session.dart';
+import '../../engines/references.dart';
+import '../code/file_screen.dart';
 import '../wiki/new_page.dart';
 import 'task_view_screen.dart';
 import 'wiki_screen.dart';
@@ -76,7 +78,14 @@ void followLink(
             ),
           );
         case FileTarget.file:
-          say('$path: files open in Code, which comes with GM-17.');
+          final fragment = parseFileFragment(anchor);
+          openFile(
+            context,
+            session,
+            path,
+            lines: fragment.lines,
+            revision: fragment.revision,
+          );
       }
   }
 }

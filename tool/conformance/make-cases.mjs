@@ -73,6 +73,11 @@ for (const set of readdirSync(join(here, "fixtures/pages")).sort()) {
     }
   }
 }
+// The fragment of a file reference: lines, and a revision it is pinned to.
+add("file-fragment", "file.fragment", {
+  fragments: [null, "", "L10", "L10-L20", "L20-L10", "L10-20", "l3-l4", "L0", "L0-L5", "L10-L", "L-5", "L1x", "L10@v1.0", "L10-L20@abc1234", "@v1.0", "@", "L5@", "@HEAD~2", "@main^", "@a..b", "@-x", "@x:y", "@x@y", "@feature/GM-2", "@" + "a".repeat(201), "heading", "L10-L20@v1.0@x", " L10"],
+});
+
 // Links from a page to an image in the wiki's images folder, and others.
 {
   const pages = ["docs/Home.md", "docs/Guide/Setup.md", "docs/Guide/Deep/Page.md", "Home.md", "wiki/pages/A.md", "docs/images.md"];

@@ -22,6 +22,7 @@ import { dateSuggestions } from "genbeya/src/client/app/editor/smart-dates";
 import { referenceCandidates } from "genbeya/src/client/app/markdown/references";
 import { pageName, pageNameProblem, pagePath } from "genbeya/src/client/app/features/wiki/wiki-pages";
 import { relativeLinkPath, resolveLinkPath } from "genbeya/src/utilities/repository-path";
+import { fileFragment, parseFileFragment } from "genbeya/src/utilities/references";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,7 +30,7 @@ import { join } from "node:path";
 
 export interface Case {
   readonly id: string;
-  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative";
+  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative" | "file.fragment";
   readonly input: Record<string, any>;
 }
 
@@ -167,6 +168,15 @@ function run(c: Case): unknown {
       return { output: [...i.strings].sort((a: string, b: string) => a.localeCompare(b)) };
     case "file.tree":
       return { output: buildFileTree(i.files) };
+    case "file.fragment": {
+      // The lines and revision a file reference's fragment names, and the fragment written back.
+      return {
+        output: i.fragments.map((fragment: string | null) => {
+          const parsed = parseFileFragment(fragment ?? undefined);
+          return { ...parsed, written: fileFragment(parsed) };
+        }),
+      };
+    }
     case "link.relative": {
       // The link from a file to another, and where desktop resolves it back to.
       return {

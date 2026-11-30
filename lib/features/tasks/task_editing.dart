@@ -7,6 +7,8 @@ import '../../engines/content_layout.dart';
 import '../../engines/task_engine.dart';
 import '../../access/storage/json_store.dart';
 import '../../managers/drafts.dart';
+import '../../managers/file_writer.dart';
+import '../../managers/recent_files.dart';
 import '../../managers/repository_session.dart';
 import '../../managers/page_writer.dart';
 import '../../managers/task_writer.dart';
@@ -41,6 +43,25 @@ final draftsProvider = FutureProvider.family<Drafts, CloneRecord>((
 ) async {
   final manager = await ref.watch(repositoriesManagerProvider.future);
   return Drafts(JsonStore(manager.stateFile('drafts', record.id)));
+});
+
+/// A clone's file writer, for the Code tab.
+final fileWriterProvider = FutureProvider.family<FileWriter, CloneRecord>((
+  ref,
+  record,
+) async {
+  final session = await ref.watch(sessionProvider(record).future);
+  final work = await ref.watch(workProvider(record).future);
+  return FileWriter(session: session, writer: work.writer);
+});
+
+/// The files of a clone opened lately.
+final recentFilesProvider = FutureProvider.family<RecentFiles, CloneRecord>((
+  ref,
+  record,
+) async {
+  final manager = await ref.watch(repositoriesManagerProvider.future);
+  return RecentFiles(JsonStore(manager.stateFile('recent', record.id)));
 });
 
 /// What a change needs from the screen that asked for it, taken when it
@@ -94,6 +115,8 @@ Future<T?> changeContent<T>(
     scope.say(error.message);
   } on TaskException catch (error) {
     scope.say(error.message);
+  } on FileException catch (error) {
+    scope.say(error.message);
   } on Object catch (error) {
     scope.say("Couldn't save: $error");
   }
@@ -135,7 +158,11 @@ Future<bool> askWhereCommitsGo(
     builder: (context) => AlertDialog(
       title: const Text('Where should your edits go?'),
       content: Text(
-        '${area == 'tasks' ? 'Tasks' : 'The wiki'} in this repository ${area == 'tasks' ? 'live' : 'lives'} with the code, so each edit is a commit. '
+        '${switch (area) {
+          'tasks' => 'Tasks in this repository live with the code',
+          'wiki' => 'The wiki in this repository lives with the code',
+          _ => 'Files are part of the code',
+        }}, so each edit is a commit. '
         'They can go to $branch, which everyone works on, or to a branch of your own '
         'that you merge later, for example with a pull request.',
       ),

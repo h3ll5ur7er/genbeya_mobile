@@ -12,6 +12,7 @@ import 'package:genbeya_mobile/engines/people.dart';
 import 'package:genbeya_mobile/engines/people_engine.dart';
 import 'package:genbeya_mobile/engines/remote_url.dart';
 import 'package:genbeya_mobile/engines/search_engine.dart';
+import 'package:genbeya_mobile/engines/references.dart';
 import 'package:genbeya_mobile/engines/repository_path.dart';
 import 'package:genbeya_mobile/engines/wiki_engine.dart';
 import 'package:genbeya_mobile/engines/js.dart';
@@ -395,6 +396,20 @@ Map<String, Object?> _run(String kind, Map<String, Object?> input) {
         final files = (input['files']! as List).cast<String>();
         return {
           'output': [for (final node in buildFileTree(files)) node.toJson()],
+        };
+      case 'file.fragment':
+        return {
+          'output': [
+            for (final fragment in input['fragments']! as List)
+              if (parseFileFragment(fragment as String?) case final parsed)
+                {
+                  'lines': parsed.lines == null
+                      ? null
+                      : {'from': parsed.lines!.from, 'to': parsed.lines!.to},
+                  'revision': parsed.revision,
+                  'written': fileFragment(parsed),
+                },
+          ],
         };
       case 'link.relative':
         return {

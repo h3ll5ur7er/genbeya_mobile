@@ -26,7 +26,7 @@ Every story that is built has a test that follows its steps ([[GM-32]]): a widge
 | US-2 | `test/stories/us_02_open_link_test.dart` |
 | US-4 | `test/stories/us_04_today_test.dart` |
 | US-5 | `test/stories/us_05_look_up_test.dart` (rendering: `tool/build_kit/test.mjs`) |
-| US-6 | `test/stories/us_06_follow_reference_test.dart` (files open with [[GM-17]]) |
+| US-6 | `test/stories/us_06_follow_reference_test.dart`, file references in `test/stories/us_17_point_at_code_test.dart` |
 | US-8 | `test/stories/us_08_offline_test.dart` |
 | US-9 | `test/stories/us_09_move_task_test.dart` |
 | US-10 | `test/stories/us_10_tick_checklist_test.dart` |
@@ -35,6 +35,8 @@ Every story that is built has a test that follows its steps ([[GM-32]]): a widge
 | US-14 | `test/stories/us_14_reassign_test.dart` |
 | US-15 | `test/stories/us_15_fix_typo_test.dart` (the editor opens at the top until [[Kit additions#5-open-the-editor-where-the-reader-is]]) |
 | US-16 | `test/stories/us_16_meeting_notes_test.dart` |
+| US-17 | `test/stories/us_17_point_at_code_test.dart` |
+| US-18 | `test/stories/us_18_fix_a_line_test.dart` |
 | US-28 | `test/stories/us_28_photo_test.dart`, and the image rules in `test/image_engine_test.dart` |
 | US-22 | `test/sync_flow_test.dart` (through the core), and the merge rules in `test/task_merge_test.dart` |
 | US-23 | `test/sync_flow_test.dart` (through the core: the rescue, the desktop's merge, the deletion), `test/stories/us_23_rescue_test.dart` (the banner) |

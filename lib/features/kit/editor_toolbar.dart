@@ -2,7 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 /// The row above the keyboard of the kit editor: formatting, references, mentions.
 class EditorToolbar extends StatelessWidget {
-  const EditorToolbar({super.key, required this.onCommand, this.onPhoto});
+  const EditorToolbar({
+    super.key,
+    required this.onCommand,
+    this.onPhoto,
+    this.markdown = true,
+  });
+
+  /// Whether the text is Markdown: then the formatting buttons and pickers
+  /// show; for code only undo, redo and find.
 
   /// `bold`, `italic`, `heading`, `list`, `checkbox`, `link`, `undo`, `redo`,
   /// or `insert:<text>`.
@@ -10,6 +18,7 @@ class EditorToolbar extends StatelessWidget {
 
   /// Adds a photo, where the editor's text can have one (pages).
   final VoidCallback? onPhoto;
+  final bool markdown;
 
   @override
   Widget build(BuildContext context) {
@@ -24,15 +33,17 @@ class EditorToolbar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            button('H', 'heading', tooltip: 'Heading'),
-            button('B', 'bold', tooltip: 'Bold'),
-            button('I', 'italic', tooltip: 'Italic'),
-            button('•', 'list', tooltip: 'List'),
-            button('☐', 'checkbox', tooltip: 'Checkbox'),
-            button('🔗', 'link', tooltip: 'Link'),
-            button('[[', 'insert:[[', tooltip: 'Reference'),
-            button('@', 'insert:@', tooltip: 'Mention'),
-            button('//', 'insert://', tooltip: 'Date'),
+            if (markdown) ...[
+              button('H', 'heading', tooltip: 'Heading'),
+              button('B', 'bold', tooltip: 'Bold'),
+              button('I', 'italic', tooltip: 'Italic'),
+              button('•', 'list', tooltip: 'List'),
+              button('☐', 'checkbox', tooltip: 'Checkbox'),
+              button('🔗', 'link', tooltip: 'Link'),
+              button('[[', 'insert:[[', tooltip: 'Reference'),
+              button('@', 'insert:@', tooltip: 'Mention'),
+              button('//', 'insert://', tooltip: 'Date'),
+            ],
             if (onPhoto != null)
               IconButton(
                 tooltip: 'Photo',
@@ -41,6 +52,11 @@ class EditorToolbar extends StatelessWidget {
               ),
             button('↶', 'undo', tooltip: 'Undo'),
             button('↷', 'redo', tooltip: 'Redo'),
+            IconButton(
+              tooltip: 'Find and replace',
+              onPressed: () => onCommand('find'),
+              icon: const Icon(Icons.find_replace, size: 20),
+            ),
           ],
         ),
       ),

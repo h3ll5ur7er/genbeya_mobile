@@ -1,3 +1,5 @@
+import '../code/files_screen.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,6 +61,7 @@ class _RepositoryShellState extends ConsumerState<RepositoryShell> {
                   ),
                   WikiScreen(session: session, record: widget.record),
                   TasksScreen(session: session, record: widget.record),
+                  FilesScreen(session: session, record: widget.record),
                   RepositoryScreen(record: widget.record),
                 ],
               ),
@@ -81,6 +84,7 @@ class _RepositoryShellState extends ConsumerState<RepositoryShell> {
               icon: Icon(Icons.view_kanban_outlined),
               label: 'Tasks',
             ),
+            NavigationDestination(icon: Icon(Icons.code), label: 'Code'),
             NavigationDestination(
               icon: Icon(Icons.info_outline),
               label: 'About',

@@ -1,0 +1,172 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": [
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": {
+        "from": 10,
+        "to": 10
+      },
+      "revision": null,
+      "written": "L10-L10"
+    },
+    {
+      "lines": {
+        "from": 10,
+        "to": 20
+      },
+      "revision": null,
+      "written": "L10-L20"
+    },
+    {
+      "lines": {
+        "from": 10,
+        "to": 20
+      },
+      "revision": null,
+      "written": "L10-L20"
+    },
+    {
+      "lines": {
+        "from": 10,
+        "to": 20
+      },
+      "revision": null,
+      "written": "L10-L20"
+    },
+    {
+      "lines": {
+        "from": 3,
+        "to": 4
+      },
+      "revision": null,
+      "written": "L3-L4"
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": {
+        "from": 10,
+        "to": 10
+      },
+      "revision": "v1.0",
+      "written": "L10-L10@v1.0"
+    },
+    {
+      "lines": {
+        "from": 10,
+        "to": 20
+      },
+      "revision": "abc1234",
+      "written": "L10-L20@abc1234"
+    },
+    {
+      "lines": null,
+      "revision": "v1.0",
+      "written": "@v1.0"
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": {
+        "from": 5,
+        "to": 5
+      },
+      "revision": null,
+      "written": "L5-L5"
+    },
+    {
+      "lines": null,
+      "revision": "HEAD~2",
+      "written": "@HEAD~2"
+    },
+    {
+      "lines": null,
+      "revision": "main^",
+      "written": "@main^"
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": "feature/GM-2",
+      "written": "@feature/GM-2"
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    },
+    {
+      "lines": {
+        "from": 10,
+        "to": 20
+      },
+      "revision": null,
+      "written": "L10-L20"
+    },
+    {
+      "lines": null,
+      "revision": null,
+      "written": ""
+    }
+  ]
+}
