@@ -125,3 +125,25 @@ fn branch_names_from_files_are_checked_before_fetching() {
         assert!(matches!(result, Err(git::CoreError::InvalidArgument { .. })), "{bad:?}");
     }
 }
+
+#[test]
+fn branch_tips_list_local_and_remote_branches_newest_first() {
+    let (_tmp, dir) = repo();
+    write(&dir, "a", "a\n");
+    let first = commit(&dir, "a");
+    sh(&dir, &["switch", "-q", "-c", "feature"]);
+    write(&dir, "b", "b\n");
+    sh(&dir, &["add", "-A"]);
+    sh(&dir, &["-c", "user.name=A", "commit", "-q", "-m", "b", "--date", "2030-01-01T00:00:00Z"]);
+    let feature = sh(&dir, &["rev-parse", "HEAD"]);
+    sh(&dir, &["update-ref", "refs/remotes/origin/review", &first]);
+    sh(&dir, &["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/review"]);
+    let tips = pulls::branch_tips(&dir, 10).unwrap();
+    let names: Vec<_> = tips.iter().map(|t| (t.name.as_str(), t.remote)).collect();
+    assert_eq!(names[0], ("feature", false));
+    assert!(names.contains(&("main", false)));
+    assert!(names.contains(&("origin/review", true)));
+    assert!(!names.iter().any(|(n, _)| n.ends_with("HEAD")));
+    assert_eq!(tips[0].commit, feature);
+    assert_eq!(pulls::branch_tips(&dir, 1).unwrap().len(), 1);
+}

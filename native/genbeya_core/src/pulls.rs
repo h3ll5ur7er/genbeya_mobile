@@ -377,3 +377,34 @@ pub fn file_diff(dir: &Path, base: &str, head: &str, path: &str, old_path: Optio
     }
     Ok(result)
 }
+
+/// A branch this clone has: local (`main`) or the remote's (`origin/main`).
+#[derive(Debug, Clone)]
+pub struct BranchTip {
+    pub name: String,
+    pub commit: String,
+    pub remote: bool,
+}
+
+/// The local branches and the remote's, newest commit first, at most
+/// `max`: where desktop reads pull request files from its local branches,
+/// a phone has the remote's.
+pub fn branch_tips(dir: &Path, max: usize) -> Result<Vec<BranchTip>> {
+    let repo = Repository::open(dir)?;
+    let mut tips = vec![];
+    for branch in repo.branches(None)? {
+        let (branch, kind) = branch?;
+        let Some(name) = branch.name()?.map(str::to_string) else { continue };
+        if name.ends_with("/HEAD") {
+            continue;
+        }
+        let Ok(commit) = branch.get().peel_to_commit() else { continue };
+        tips.push((commit.time().seconds(), BranchTip {
+            name,
+            commit: commit.id().to_string(),
+            remote: kind == git2::BranchType::Remote,
+        }));
+    }
+    tips.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.name.cmp(&b.1.name)));
+    Ok(tips.into_iter().take(max).map(|(_, tip)| tip).collect())
+}

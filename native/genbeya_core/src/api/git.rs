@@ -404,3 +404,8 @@ pub fn file_diff(
 ) -> Result<crate::pulls::FileDiff, CoreError> {
     crate::pulls::file_diff(Path::new(&dir), &base, &head, &path, old_path.as_deref())
 }
+
+/// The local and remote-tracking branches, newest first, at most `max`.
+pub fn branch_tips(dir: String, max: u32) -> Result<Vec<crate::pulls::BranchTip>, CoreError> {
+    crate::pulls::branch_tips(Path::new(&dir), max as usize)
+}
