@@ -16,6 +16,14 @@ class NativeGitObjects implements GitObjects {
       core.resolveCommit(dir: dir, revision: revision);
 
   @override
+  Future<String> changeId(String base, String head, {String? exclude}) =>
+      core.changeId(dir: dir, base: base, head: head, exclude: exclude);
+
+  @override
+  Future<String?> mergeBase(String a, String b) =>
+      core.mergeBase(dir: dir, a: a, b: b);
+
+  @override
   Future<List<GitFile>> listFiles(String commit) async => [
     for (final file in await core.listFiles(dir: dir, commit: commit))
       GitFile(

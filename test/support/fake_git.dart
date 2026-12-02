@@ -26,6 +26,20 @@ class FakeGit implements GitObjects {
   @override
   Future<String?> resolveCommit(String revision) async => refs[revision];
 
+  /// Change IDs by `base..head`; others are made up from the two.
+  final changes = <String, String>{};
+
+  @override
+  Future<String> changeId(String base, String head, {String? exclude}) async =>
+      changes['$base..$head'] ?? 'change-$base-$head';
+
+  /// Merge bases by `a..b`.
+  final bases = <String, String>{};
+
+  @override
+  Future<String?> mergeBase(String a, String b) async =>
+      bases['$a..$b'] ?? bases['$b..$a'];
+
   @override
   Future<List<GitFile>> listFiles(String commit) async => [
     for (final e in commits[commit]!.entries)

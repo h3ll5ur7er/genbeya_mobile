@@ -56,7 +56,7 @@ The last row decides how an official client would be built: if following the des
 | Risk | Why it matters | What we do |
 | --- | --- | --- |
 | libgit2 on iOS and Android (cross-compiling, OpenSSL, SSH) | Nothing works without Git | First spike ([[GM-2]]); `git2dart` with prebuilt binaries as the fallback |
-| The change ID differs from the desktop's | Pull request approvals computed on the phone would read as stale | The ID hashes `git diff` output; libgit2's diff must match it with the same options. Conformance cases in [[GM-19]]; if it can't match, the phone shows approvals by commit and says "check on desktop" for rebased ones |
+| The change ID differs from the desktop's | Pull request approvals computed on the phone would read as stale | **Retired** (2026-12-02, [[GM-19]]): the core matches `git diff` byte for byte with libgit2's hunks and Git's file headers written by hand; tested against desktop's own command on edge cases and 150 random edits. Left: desktops whose Git config changes `git diff` disagree with the phone and each other ([[Change ID]]) |
 | YAML edits reformat frontmatter | A status change would rewrite `labels: [a, b]` or drop a comment | yaml_edit for edits that keep comments, else a line-level edit of the one key, as narrow as the desktop's; conformance cases for each field kind |
 | WebView inside native screens | Scrolling, height and keyboard can feel off | Measured in [[GM-3]]; pages that are only Markdown can be a full-screen WebView with native chrome |
 | libgit2's own bugs | A failed TLS check behind an HTTP proxy writes into a freed stream and hangs (found in [[GM-2]]) | Report upstream; a one-line patch to libgit2-sys if needed; network timeouts set in the core |

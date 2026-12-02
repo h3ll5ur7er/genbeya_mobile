@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,4 +135,48 @@ void main() {
       throwsA(isA<CoreError_InvalidPath>()),
     );
   }, skip: built ? false : 'build $library first');
+
+  test('the change ID through the bridge is what desktop computes', () async {
+    final tmp = Directory.systemTemp.createTempSync('change');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    final dir = tmp.path;
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'Ada']);
+    git(dir, ['config', 'user.email', 'ada@example.com']);
+    Directory('$dir/pulls').createSync();
+    File('$dir/app.ts').writeAsStringSync('export const a = 1;\n');
+    File('$dir/pulls/PR-1.md').writeAsStringSync('---\nid: PR-1\n---\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-q', '-m', 'base']);
+    final base = git(dir, ['rev-parse', 'HEAD']);
+    File('$dir/app.ts').writeAsStringSync('export const a = 2;\n');
+    File('$dir/café.ts').writeAsStringSync('// accents\n');
+    File('$dir/pulls/PR-1.md')
+        .writeAsStringSync('---\nid: PR-1\n---\n\nApproved.\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-q', '-m', 'change']);
+    final head = git(dir, ['rev-parse', 'HEAD']);
+
+    // desktop's changeId: its git command, the @@ and index lines dropped.
+    final out = Process.runSync(
+      'git',
+      [
+        '-c', 'core.quotepath=false', '-c', 'color.ui=false', //
+        'diff', '--no-color', '--no-ext-diff', '--no-textconv', '--no-renames',
+        '--unified=3', base, head, '--', '.', ':(exclude,glob)pulls/*.md',
+      ],
+      workingDirectory: dir,
+      stdoutEncoding: null,
+    );
+    final kept = utf8
+        .decode(out.stdout as List<int>, allowMalformed: true)
+        .split('\n')
+        .where((l) => !l.startsWith('@@') && !l.startsWith('index '))
+        .join('\n');
+    final desktop = sha256.convert(utf8.encode(kept)).toString();
+
+    final objects = NativeGitObjects(dir);
+    expect(await objects.changeId(base, head, exclude: 'pulls'), desktop);
+    expect(await objects.mergeBase(base, head), base);
+  }, skip: built ? null : 'build the Git core first (native/genbeya_core)');
 }

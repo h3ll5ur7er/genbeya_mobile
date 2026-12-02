@@ -345,3 +345,15 @@ pub fn merge_conflicts(
 pub fn clear_stale_locks(dir: String, older_than_seconds: u64) -> Result<Vec<String>, CoreError> {
     git::clear_stale_locks(Path::new(&dir), Duration::from_secs(older_than_seconds))
 }
+
+/// The change ID of `base..head` as Genbeya desktop computes it
+/// (`changeId` in pull-access.ts): the pull request files directly in
+/// `exclude` don't count.
+pub fn change_id(dir: String, base: String, head: String, exclude: Option<String>) -> Result<String, CoreError> {
+    crate::pulls::change_id(Path::new(&dir), &base, &head, exclude.as_deref())
+}
+
+/// The commit `git merge-base` names for `a` and `b`, if they share one.
+pub fn merge_base(dir: String, a: String, b: String) -> Result<Option<String>, CoreError> {
+    crate::pulls::merge_base(Path::new(&dir), &a, &b)
+}

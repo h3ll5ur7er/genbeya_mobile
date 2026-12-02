@@ -77,6 +77,14 @@ abstract interface class GitObjects {
   /// The paths that differ between two commits.
   Future<List<String>> changedPaths(String from, String to);
 
+  /// The change ID of [base]..[head], as Genbeya desktop computes it: the
+  /// diff without what moves in a rebase, the pull request files directly
+  /// in [exclude] left out ([[GM-19]]).
+  Future<String> changeId(String base, String head, {String? exclude});
+
+  /// The commit `git merge-base` names for [a] and [b], or null.
+  Future<String?> mergeBase(String a, String b);
+
   /// A value of the repository's Git configuration.
   Future<String?> configValue(String key);
 

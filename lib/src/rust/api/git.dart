@@ -352,6 +352,28 @@ Future<List<String>> clearStaleLocks({
   olderThanSeconds: olderThanSeconds,
 );
 
+/// The change ID of `base..head` as Genbeya desktop computes it
+/// (`changeId` in pull-access.ts): the pull request files directly in
+/// `exclude` don't count.
+Future<String> changeId({
+  required String dir,
+  required String base,
+  required String head,
+  String? exclude,
+}) => RustLib.instance.api.crateApiGitChangeId(
+  dir: dir,
+  base: base,
+  head: head,
+  exclude: exclude,
+);
+
+/// The commit `git merge-base` names for `a` and `b`, if they share one.
+Future<String?> mergeBase({
+  required String dir,
+  required String a,
+  required String b,
+}) => RustLib.instance.api.crateApiGitMergeBase(dir: dir, a: a, b: b);
+
 @freezed
 sealed class TransferEvent with _$TransferEvent {
   const TransferEvent._();

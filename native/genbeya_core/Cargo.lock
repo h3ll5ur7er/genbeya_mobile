@@ -557,6 +557,7 @@ dependencies = [
  "openssl-sys",
  "rand_core",
  "regex",
+ "sha2",
  "ssh-key",
  "tempfile",
 ]

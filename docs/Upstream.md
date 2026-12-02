@@ -7,7 +7,8 @@ None of them blocks the first version of this app. Each spec ends with **Until G
 | Spec | Adds to Genbeya | Mobile tasks | State in Genbeya |
 | --- | --- | --- | --- |
 | [[Kit build]] | `build:kit`: Genbeya's renderer and editor as one browser bundle with a message protocol, carried by each release | [[GM-3]] builds it here meanwhile; [[GM-25]] switches to Genbeya's | Shipped in 0.2.1; the app uses the release's kit ([[GM-25]]) |
-| [[Kit additions]] | `outline`, `reveal` and a Markdown preview's `checkboxes` in Genbeya's kit, all additions within protocol 1 | [[GM-25]] | `outline`, `reveal`, `checkboxes` shipped in 0.2.1 (GENBEYA-70); toolbar undo steps asked 2026-11-26 |
+| [[Kit additions]] | `outline`, `reveal` and a Markdown preview's `checkboxes` in Genbeya's kit, all additions within protocol 1 | [[GM-25]] | `outline`, `reveal`, `checkboxes` shipped in 0.2.1 (GENBEYA-70); toolbar undo steps asked 2026-11-26; opening the editor at a line written 2026-11-29 |
+| [[Change ID]] | Pin the Git settings that change `git diff` output in `changeId`, so every machine computes the same ID | [[GM-19]] | Written 2026-12-02 |
 | [[Attached images]] | Where pasted and captured images live for pages, tasks and pull requests, how they are referenced, and the change ID rule that keeps approvals | [[GM-16]] for pages now; [[GM-26]] for tasks and pull requests | Screenshots in tasks and pull requests decided; the rest proposed |
 
 When Genbeya ships one, note the version here and in the spec, and start its mobile task.
