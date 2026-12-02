@@ -1,0 +1,20 @@
+{
+  "id": "pull-write-invalid-title-",
+  "kind": "pull.write",
+  "input": {
+    "id": "PR-1",
+    "input": {
+      "title": "",
+      "status": "open",
+      "source": "feature/x",
+      "target": "main",
+      "reviewers": [
+        "alex",
+        " alex ",
+        "sam"
+      ],
+      "body": "Body text.\n\n- [ ] a to-do\n"
+    },
+    "author": "Ada"
+  }
+}

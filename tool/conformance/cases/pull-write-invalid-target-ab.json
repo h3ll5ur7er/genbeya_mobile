@@ -1,0 +1,20 @@
+{
+  "id": "pull-write-invalid-target-ab",
+  "kind": "pull.write",
+  "input": {
+    "id": "PR-1",
+    "input": {
+      "title": "  Verify   tokens ",
+      "status": "open",
+      "source": "feature/x",
+      "target": "a..b",
+      "reviewers": [
+        "alex",
+        " alex ",
+        "sam"
+      ],
+      "body": "Body text.\n\n- [ ] a to-do\n"
+    },
+    "author": "Ada"
+  }
+}

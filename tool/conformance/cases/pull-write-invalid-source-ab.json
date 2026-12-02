@@ -1,0 +1,20 @@
+{
+  "id": "pull-write-invalid-source-ab",
+  "kind": "pull.write",
+  "input": {
+    "id": "PR-1",
+    "input": {
+      "title": "  Verify   tokens ",
+      "status": "open",
+      "source": "a b",
+      "target": "main",
+      "reviewers": [
+        "alex",
+        " alex ",
+        "sam"
+      ],
+      "body": "Body text.\n\n- [ ] a to-do\n"
+    },
+    "author": "Ada"
+  }
+}

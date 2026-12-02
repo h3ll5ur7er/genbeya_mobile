@@ -1,0 +1,12 @@
+{
+  "id": "pull-edit-bare-dismiss",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "dismiss",
+    "args": {
+      "line": -1,
+      "reason": "not\nneeded"
+    }
+  }
+}

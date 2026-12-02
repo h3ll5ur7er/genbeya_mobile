@@ -1,0 +1,19 @@
+{
+  "id": "pull-edit-reply-text",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "replyText",
+    "args": {
+      "reply": {
+        "author": " Ann ",
+        "date": "2026-01-01 10:00",
+        "text": "",
+        "verdict": {
+          "kind": "withdrew approval",
+          "revision": null
+        }
+      }
+    }
+  }
+}

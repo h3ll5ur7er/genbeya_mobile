@@ -1,0 +1,20 @@
+{
+  "id": "pull-write-update-crlf-unmerge",
+  "kind": "pull.write",
+  "input": {
+    "original": "---\r\nid: PR-3\r\ntitle: CRLF\r\nstatus: draft\r\nsource: a\r\ntarget: main\r\nreviewers:\r\n  - alex\r\n---\r\n\r\nDescription.\r\n\r\n## Discussion\r\n\r\n**Alex — 2026-01-01 10:00+01:00:** One.\r\n",
+    "input": {
+      "title": "  Verify   tokens ",
+      "status": "open",
+      "source": "feature/x",
+      "target": "main",
+      "reviewers": [
+        "alex",
+        " alex ",
+        "sam"
+      ],
+      "body": "Body text.\n\n- [ ] a to-do\n",
+      "mergeCommit": null
+    }
+  }
+}

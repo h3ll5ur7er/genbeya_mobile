@@ -1,0 +1,17 @@
+{
+  "id": "pull-edit-bare-location",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "location",
+    "args": {
+      "line": -1,
+      "location": {
+        "reference": "README.md",
+        "suggestion": null,
+        "reply": null,
+        "todo": null
+      }
+    }
+  }
+}

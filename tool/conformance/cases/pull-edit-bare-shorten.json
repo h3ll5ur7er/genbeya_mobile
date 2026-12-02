@@ -1,0 +1,12 @@
+{
+  "id": "pull-edit-bare-shorten",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "shorten",
+    "args": {
+      "line": -1,
+      "outcome": "We  agreed."
+    }
+  }
+}

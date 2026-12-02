@@ -1,0 +1,8 @@
+{
+  "id": "pull-parse-no-id",
+  "kind": "pull.parse",
+  "input": {
+    "path": "pulls/no-id.md",
+    "content": "---\ntitle: Without an id\n---\n\nBody.\n"
+  }
+}

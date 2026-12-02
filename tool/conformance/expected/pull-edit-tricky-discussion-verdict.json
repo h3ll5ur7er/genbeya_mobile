@@ -1,0 +1,4 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": "Text before.\n\n```markdown\n## Review\n### Not a topic\n**Fake — 2026-01-01 10:00:** inside a fence\n- [ ] not a to-do\n```\n\n~~~~\n```\nstill fenced\n~~~~\n\n## Review\n\n**Lost — 2026-01-01 10:00 — approved maybe:** an unknown verdict\n\n**Bad heading - yesterday:** looks like a reply\n\n### First ###\n\n#### not a reference\n\n**Ann — 2026-02-03 04:05+01:00:** under an unreadable range\n\n  * [X] Indented, upper-case X\n+ [ ] plus marker\n\n#### [[docs/Plan.md]]\n\n````diff\n-old\n+new\n````\n\n#### [[README.md#L3]]\n\n~~~ diff\n- a\n+ b\n~~~\n\n# A top heading ends the review\n\n**Kim — 2026-02-03 04:05:** after the review\n\n## Discussion\n\n**Lee — 2026-02-03 04:05 — Approved `ABCDEF1`:** upper case\n\n**Ada Lovelace — 2026-12-02 10:30+01:00 — approved `cccccccccccccccccccccccccccccccccccccccc`:** Ship it.\n"
+}

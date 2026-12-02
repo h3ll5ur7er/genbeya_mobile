@@ -1,0 +1,12 @@
+{
+  "id": "pull-edit-bare-set-todo",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "setTodo",
+    "args": {
+      "line": -1,
+      "done": true
+    }
+  }
+}

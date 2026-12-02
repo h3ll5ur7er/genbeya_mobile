@@ -73,6 +73,85 @@ for (const set of readdirSync(join(here, "fixtures/pages")).sort()) {
     }
   }
 }
+// Who added each line of a pull request file, from its history.
+add("lines-authors", "lines.authors", {
+  revisions: [
+    { author: "Frank", before: "a\r\n**Frank — approved:** ok\r\n", after: "a\r\n**Frank — approved:** ok\r\n**Zoe — approved:** fine   \r\n" },
+    { author: "Sam", before: "a\n", after: "a\n**Frank — approved:** ok\n" },
+    { author: "Alex", before: null, after: "a\n" },
+    { author: "Ghost", before: null, after: null },
+  ],
+  lines: ["**Frank — approved:** ok", "**Zoe — approved:** fine", "a", "missing", "**Zoe — approved:** fine \t", ""],
+});
+
+// Pull request files: read, edited, written, and their approvals.
+{
+  const dir = join(here, "fixtures/pulls");
+  const files = Object.fromEntries(readdirSync(dir).sort().map((name) => [name.replace(/\.md$/, ""), read(join(dir, name))]));
+  for (const [name, content] of Object.entries(files)) add(`pull-parse-${name}`, "pull.parse", { path: `pulls/${name}.md`, content });
+  const bodyOf = (content) => content.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, "").replace(/^\r?\n/, "");
+  const reply = { author: "Ada  Lovelace", date: "2026-12-02 10:30+01:00", text: "First line.\n\n  Second line after a blank.  \n" };
+  const approve = { ...reply, text: "Ship it.", verdict: { kind: "approved", revision: "c".repeat(40) } };
+  const changes = { ...reply, text: "", verdict: { kind: "requested changes", revision: "d".repeat(40) } };
+  const location = { reference: "src/a.ts#L1-L2@" + "e".repeat(40), suggestion: "-a\n+b\n\n", reply, todo: "  Fix   it  " };
+  const lineOf = (body, pattern) => body.split("\n").findIndex((line) => pattern.test(line.replace(/\r$/, "")));
+  for (const [name, content] of Object.entries(files)) {
+    if (name === "no-id") continue;
+    const body = bodyOf(content);
+    const edits = {
+      discussion: { reply },
+      "discussion-verdict": { reply: approve },
+      topic: { title: "  A   new topic ", location, reply },
+      "topic-bare": { title: "Bare", location: null, reply: null },
+      "reply-at-topic": { line: lineOf(body, /^###\s/), reply: changes },
+      "reply-at-location": { line: lineOf(body, /^####\s+\[\[/), reply },
+      "reply-at-nothing": { line: 9999, reply },
+      location: { line: lineOf(body, /^###\s/), location: { reference: "README.md", suggestion: null, reply: null, todo: null } },
+      "set-todo": { line: lineOf(body, /^\s*[-*+]\s+\[ \]/), done: true },
+      "unset-todo": { line: lineOf(body, /^\s*[-*+]\s+\[[xX]\]/), done: false },
+      dismiss: { line: lineOf(body, /^\s*[-*+]\s+\[ \]/), reason: "not\nneeded" },
+      promote: { line: lineOf(body, /^\s*[-*+]\s+\[ \]/), reference: "GENBEYA-99" },
+      shorten: { line: lineOf(body, /^###\s/), outcome: "We  agreed." },
+    };
+    for (const [op, args] of Object.entries(edits)) {
+      const kind = op.startsWith("discussion") ? "discussion" : op.startsWith("topic") ? "topic" : op.startsWith("reply-at") ? "replyAt" : op.endsWith("set-todo") ? "setTodo" : op;
+      add(`pull-edit-${name}-${op}`, "pull.edit", { body, op: kind, args });
+    }
+  }
+  add("pull-edit-reply-text", "pull.edit", { body: "", op: "replyText", args: { reply: { author: " Ann ", date: "2026-01-01 10:00", text: "", verdict: { kind: "withdrew approval", revision: null } } } });
+  const input = { title: "  Verify   tokens ", status: "open", source: "feature/x", target: "main", reviewers: ["alex", " alex ", "sam"], body: "Body text.\n\n- [ ] a to-do\n" };
+  add("pull-write-new", "pull.write", { id: "PR-8", input, author: "Ada" });
+  add("pull-write-new-empty", "pull.write", { id: "PR-9", input: { ...input, reviewers: [], body: "" }, author: "Ada" });
+  for (const bad of [{ status: "done" }, { title: "" }, { source: "-x" }, { source: "a b" }, { target: "a..b" }, { reviewers: "alex" }, { mergeCommit: "123" }])
+    add(`pull-write-invalid-${Object.keys(bad)[0]}-${JSON.stringify(Object.values(bad)[0]).replace(/[^a-z0-9]/gi, "")}`, "pull.write", { id: "PR-1", input: { ...input, ...bad }, author: "Ada" });
+  for (const [name, content] of Object.entries(files)) {
+    if (name === "no-id") continue;
+    add(`pull-write-update-${name}`, "pull.write", { original: content, input: { ...input, status: "merged", mergeCommit: "f".repeat(40) } });
+    add(`pull-write-update-${name}-unmerge`, "pull.write", { original: content, input: { ...input, mergeCommit: null } });
+  }
+  const full = bodyOf(files.full);
+  const A = "a".repeat(40);
+  const B = "b".repeat(40);
+  const approvals = [
+    ["current", { [A]: "change-old", [B]: "change-new", bbbbbbb: "change-new" }, "change-new"],
+    ["stale", { [A]: "change-old", [B]: "change-old" }, "change-new"],
+    ["unknown", {}, "change-new"],
+    ["no-current", { [B]: "change-new" }, null],
+    ["abbreviated", { bbbb: "change-new" }, "change-new"],
+  ];
+  for (const [name, changes, current] of approvals)
+    add(`pull-approvals-${name}`, "pull.approvals", { body: full, reviewers: ["alex", "Frank", "zoe"], changes, current, required: 2, openTodos: 2, todosBlock: true, conflicts: false, uncommitted: null, target: "main", source: "feature/GENBEYA-17-x", title: "Fix genbeya-3", prefix: "GENBEYA" });
+  add("pull-approvals-gates", "pull.approvals", { body: full, reviewers: [], changes: { [B]: "x" }, current: "x", required: 0, openTodos: 0, todosBlock: false, conflicts: null, uncommitted: 3, target: "develop" });
+  add("pull-approvals-one", "pull.approvals", { body: full, reviewers: ["sam"], changes: { [B]: "x" }, current: "x", required: 1, openTodos: 1, todosBlock: false, conflicts: true, uncommitted: 0, target: "main" });
+  add("pull-misc", "pull.misc", {
+    pullRoot: "pulls",
+    next: [{ prefix: "PR", ids: ["PR-1", "pr-7", "PR-x", "OTHER-50"], taken: [] }, { prefix: "PR", ids: ["PR-2"], taken: ["PR-3", "PR-4"] }, { prefix: "REV", ids: [], taken: [] }],
+    files: ["pulls/PR-1.md", "pulls/PR-1.MD", "pulls/sub/PR-2.md", "pulls/notes.txt", "pullsx/PR-3.md", "pulls"],
+    present: [{ id: "PR-2", source: "a" }, { id: "PR-10", source: "b" }],
+    onBranches: [{ id: "PR-3", source: "x", branch: "y" }, { id: "pr-3", source: "x", branch: "x" }, { id: "PR-2", source: "a", branch: "a" }, { id: "PR-1", source: "z", branch: "z" }, { id: "PR-3", source: "x", branch: "w" }],
+  });
+}
+
 // The fragment of a file reference: lines, and a revision it is pinned to.
 add("file-fragment", "file.fragment", {
   fragments: [null, "", "L10", "L10-L20", "L20-L10", "L10-20", "l3-l4", "L0", "L0-L5", "L10-L", "L-5", "L1x", "L10@v1.0", "L10-L20@abc1234", "@v1.0", "@", "L5@", "@HEAD~2", "@main^", "@a..b", "@-x", "@x:y", "@x@y", "@feature/GM-2", "@" + "a".repeat(201), "heading", "L10-L20@v1.0@x", " L10"],

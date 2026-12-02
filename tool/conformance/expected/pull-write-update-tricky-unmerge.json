@@ -1,0 +1,4 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": "---\nid: PR-12\ntitle: \"Verify tokens\"\nstatus: open\nreviewers:\n  - alex\n  - sam\nsource: feature/x\ntarget: main\n---\n\nBody text.\n\n- [ ] a to-do\n"
+}

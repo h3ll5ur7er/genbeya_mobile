@@ -1,0 +1,12 @@
+{
+  "id": "pull-edit-bare-promote",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "promote",
+    "args": {
+      "line": -1,
+      "reference": "GENBEYA-99"
+    }
+  }
+}

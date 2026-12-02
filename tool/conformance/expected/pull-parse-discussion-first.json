@@ -1,0 +1,72 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "body": {
+      "description": "",
+      "discussion": [
+        {
+          "author": "Ann",
+          "date": "2026-03-01 10:00",
+          "line": 2,
+          "text": "First.",
+          "verdict": null
+        }
+      ],
+      "replies": [
+        {
+          "author": "Ann",
+          "date": "2026-03-01 10:00",
+          "line": 2,
+          "text": "First.",
+          "verdict": null
+        }
+      ],
+      "todos": [
+        {
+          "done": false,
+          "line": 8,
+          "text": "a to-do"
+        }
+      ],
+      "topics": [
+        {
+          "end": 10,
+          "line": 6,
+          "locations": [],
+          "outcome": null,
+          "replies": [],
+          "title": "Later topic",
+          "todos": [
+            {
+              "done": false,
+              "line": 8,
+              "text": "a to-do"
+            }
+          ]
+        }
+      ],
+      "unreadable": []
+    },
+    "open": {
+      "todos": [
+        8
+      ],
+      "topics": [
+        6
+      ]
+    },
+    "pull": {
+      "author": "",
+      "body": "## Discussion\n\n**Ann — 2026-03-01 10:00:** First.\n\n## Review\n\n### Later topic\n\n- [ ] a to-do\n",
+      "hash": "hash",
+      "id": "PR-20",
+      "mergeCommit": null,
+      "path": "pulls/discussion-first.md",
+      "reviewers": [],
+      "source": "",
+      "status": "merged",
+      "target": "",
+      "title": "Discussion before review"
+    }
+  }
+}

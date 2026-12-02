@@ -1,0 +1,20 @@
+{
+  "id": "pull-edit-bare-reply-at-topic",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "replyAt",
+    "args": {
+      "line": -1,
+      "reply": {
+        "author": "Ada  Lovelace",
+        "date": "2026-12-02 10:30+01:00",
+        "text": "",
+        "verdict": {
+          "kind": "requested changes",
+          "revision": "dddddddddddddddddddddddddddddddddddddddd"
+        }
+      }
+    }
+  }
+}

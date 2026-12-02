@@ -1,0 +1,276 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "body": {
+      "description": "Migrate to `verifyToken()`. Implements [[GENBEYA-17]].\n\n- [ ] Update the changelog",
+      "discussion": [
+        {
+          "author": "Sam",
+          "date": "2026-10-23 09:10+02:00",
+          "line": 38,
+          "text": "Ready.",
+          "verdict": {
+            "kind": "requested review",
+            "revision": null
+          }
+        },
+        {
+          "author": "Alex",
+          "date": "2026-10-23 12:45+02:00",
+          "line": 40,
+          "text": "See the verifier topic.",
+          "verdict": {
+            "kind": "requested changes",
+            "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        {
+          "author": "Frank",
+          "date": "2026-10-24T11:00+0200",
+          "line": 42,
+          "text": "Looks good.\nSecond line of the same reply.",
+          "verdict": {
+            "kind": "approved",
+            "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        {
+          "author": "Alex",
+          "date": "2026-10-25 08:00+02:00",
+          "line": 45,
+          "text": "Not yet.",
+          "verdict": {
+            "kind": "withdrew approval",
+            "revision": null
+          }
+        }
+      ],
+      "replies": [
+        {
+          "author": "Alex",
+          "date": "2026-10-23 12:40+02:00",
+          "line": 8,
+          "text": "Several callers need it;\navoid a sync wrapper.",
+          "verdict": null
+        },
+        {
+          "author": "Alex",
+          "date": "2026-10-23 12:41+02:00",
+          "line": 18,
+          "text": "This caller can await directly.",
+          "verdict": null
+        },
+        {
+          "author": "Sam",
+          "date": "2026-10-24 09:20+02:00",
+          "line": 20,
+          "text": "Done.",
+          "verdict": null
+        },
+        {
+          "author": "Alex",
+          "date": "2026-10-23 12:44+02:00",
+          "line": 26,
+          "text": "Keep expired and invalid tokens apart.",
+          "verdict": null
+        },
+        {
+          "author": "Frank",
+          "date": "2026-10-24 10:00:00Z",
+          "line": 34,
+          "text": "Fine by me.",
+          "verdict": {
+            "kind": "approved",
+            "revision": "bbbbbbb"
+          }
+        },
+        {
+          "author": "Sam",
+          "date": "2026-10-23 09:10+02:00",
+          "line": 38,
+          "text": "Ready.",
+          "verdict": {
+            "kind": "requested review",
+            "revision": null
+          }
+        },
+        {
+          "author": "Alex",
+          "date": "2026-10-23 12:45+02:00",
+          "line": 40,
+          "text": "See the verifier topic.",
+          "verdict": {
+            "kind": "requested changes",
+            "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        {
+          "author": "Frank",
+          "date": "2026-10-24T11:00+0200",
+          "line": 42,
+          "text": "Looks good.\nSecond line of the same reply.",
+          "verdict": {
+            "kind": "approved",
+            "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        {
+          "author": "Alex",
+          "date": "2026-10-25 08:00+02:00",
+          "line": 45,
+          "text": "Not yet.",
+          "verdict": {
+            "kind": "withdrew approval",
+            "revision": null
+          }
+        }
+      ],
+      "todos": [
+        {
+          "done": false,
+          "line": 2,
+          "text": "Update the changelog"
+        },
+        {
+          "done": true,
+          "line": 22,
+          "text": "Replace the deprecated call"
+        },
+        {
+          "done": false,
+          "line": 28,
+          "text": "Preserve expired-versus-invalid handling"
+        }
+      ],
+      "topics": [
+        {
+          "end": 30,
+          "line": 6,
+          "locations": [
+            {
+              "end": 24,
+              "line": 11,
+              "lines": {
+                "from": 42,
+                "to": 48
+              },
+              "path": "src/auth/login.ts",
+              "reference": "src/auth/login.ts#L42-L48@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "replies": [
+                {
+                  "author": "Alex",
+                  "date": "2026-10-23 12:41+02:00",
+                  "line": 18,
+                  "text": "This caller can await directly.",
+                  "verdict": null
+                },
+                {
+                  "author": "Sam",
+                  "date": "2026-10-24 09:20+02:00",
+                  "line": 20,
+                  "text": "Done.",
+                  "verdict": null
+                }
+              ],
+              "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "suggestion": "- const user = validateToken(token);\n+ const user = await verifyToken(token);",
+              "todos": [
+                {
+                  "done": true,
+                  "line": 22,
+                  "text": "Replace the deprecated call"
+                }
+              ]
+            },
+            {
+              "end": 30,
+              "line": 24,
+              "lines": {
+                "from": 81,
+                "to": 89
+              },
+              "path": "src/auth/session.ts",
+              "reference": "src/auth/session.ts#L81-L89@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "replies": [
+                {
+                  "author": "Alex",
+                  "date": "2026-10-23 12:44+02:00",
+                  "line": 26,
+                  "text": "Keep expired and invalid tokens apart.",
+                  "verdict": null
+                }
+              ],
+              "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "suggestion": null,
+              "todos": [
+                {
+                  "done": false,
+                  "line": 28,
+                  "text": "Preserve expired-versus-invalid handling"
+                }
+              ]
+            }
+          ],
+          "outcome": null,
+          "replies": [
+            {
+              "author": "Alex",
+              "date": "2026-10-23 12:40+02:00",
+              "line": 8,
+              "text": "Several callers need it;\navoid a sync wrapper.",
+              "verdict": null
+            }
+          ],
+          "title": "Use the new verifier consistently",
+          "todos": []
+        },
+        {
+          "end": 36,
+          "line": 30,
+          "locations": [],
+          "outcome": "Keep `verifyToken`.",
+          "replies": [
+            {
+              "author": "Frank",
+              "date": "2026-10-24 10:00:00Z",
+              "line": 34,
+              "text": "Fine by me.",
+              "verdict": {
+                "kind": "approved",
+                "revision": "bbbbbbb"
+              }
+            }
+          ],
+          "title": "Naming",
+          "todos": []
+        }
+      ],
+      "unreadable": []
+    },
+    "open": {
+      "todos": [
+        2,
+        28
+      ],
+      "topics": [
+        6
+      ]
+    },
+    "pull": {
+      "author": "sam",
+      "body": "Migrate to `verifyToken()`. Implements [[GENBEYA-17]].\n\n- [ ] Update the changelog\n\n## Review\n\n### Use the new verifier consistently\n\n**Alex — 2026-10-23 12:40+02:00:** Several callers need it;\navoid a sync wrapper.\n\n#### [[src/auth/login.ts#L42-L48@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]]\n\n```diff\n- const user = validateToken(token);\n+ const user = await verifyToken(token);\n```\n\n**Alex — 2026-10-23 12:41+02:00:** This caller can await directly.\n\n**Sam — 2026-10-24 09:20+02:00:** Done.\n\n- [x] Replace the deprecated call\n\n#### [[src/auth/session.ts#L81-L89@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|the session]]\n\n**Alex — 2026-10-23 12:44+02:00:** Keep expired and invalid tokens apart.\n\n- [ ] Preserve expired-versus-invalid handling\n\n### Naming\n\n**Outcome:** Keep `verifyToken`.\n\n**Frank – 2026-10-24 10:00:00Z — approved `bbbbbbb`:** Fine by me.\n\n## Discussion\n\n**Sam — 2026-10-23 09:10+02:00 — requested review:** Ready.\n\n**Alex — 2026-10-23 12:45+02:00 — requested changes at `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`:** See the verifier topic.\n\n**Frank - 2026-10-24T11:00+0200 — approved bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:** Looks good.\nSecond line of the same reply.\n\n**Alex — 2026-10-25 08:00+02:00 — withdrew approval:** Not yet.\n",
+      "hash": "hash",
+      "id": "PR-7",
+      "mergeCommit": null,
+      "path": "pulls/full.md",
+      "reviewers": [
+        "alex",
+        "frank"
+      ],
+      "source": "feature/GENBEYA-17-verify",
+      "status": "open",
+      "target": "main",
+      "title": "Migrate to verifyToken"
+    }
+  }
+}

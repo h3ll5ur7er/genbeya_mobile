@@ -1,0 +1,16 @@
+{
+  "id": "pull-edit-discussion-first-reply-at-location",
+  "kind": "pull.edit",
+  "input": {
+    "body": "## Discussion\n\n**Ann — 2026-03-01 10:00:** First.\n\n## Review\n\n### Later topic\n\n- [ ] a to-do\n",
+    "op": "replyAt",
+    "args": {
+      "line": -1,
+      "reply": {
+        "author": "Ada  Lovelace",
+        "date": "2026-12-02 10:30+01:00",
+        "text": "First line.\n\n  Second line after a blank.  \n"
+      }
+    }
+  }
+}

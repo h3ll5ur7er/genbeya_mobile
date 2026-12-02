@@ -23,6 +23,9 @@ import { referenceCandidates } from "genbeya/src/client/app/markdown/references"
 import { pageName, pageNameProblem, pagePath } from "genbeya/src/client/app/features/wiki/wiki-pages";
 import { relativeLinkPath, resolveLinkPath } from "genbeya/src/utilities/repository-path";
 import { fileFragment, parseFileFragment } from "genbeya/src/utilities/references";
+import { PullEngine } from "genbeya/src/engines/pull-engine";
+import * as pulls from "genbeya/src/utilities/pull-requests";
+import { lineAuthors } from "genbeya/src/engines/line-origins";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,7 +33,7 @@ import { join } from "node:path";
 
 export interface Case {
   readonly id: string;
-  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative" | "file.fragment";
+  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative" | "file.fragment" | "pull.parse" | "pull.edit" | "pull.write" | "pull.approvals" | "pull.misc" | "lines.authors";
   readonly input: Record<string, any>;
 }
 
@@ -39,6 +42,14 @@ const tasks = new TaskEngine();
 const wiki = new WikiEngine();
 const people = new PeopleEngine();
 const search = new SearchEngine();
+const pullEngine = new PullEngine();
+
+/** `value` with every object's keys in order, so both sides compare without caring how they built them. */
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted((value as any)[key])]));
+  return value;
+}
 
 /**
  * content-store.ts areasAt: `git config --blob <commit>:.genbeya-content --list`
@@ -168,6 +179,56 @@ function run(c: Case): unknown {
       return { output: [...i.strings].sort((a: string, b: string) => a.localeCompare(b)) };
     case "file.tree":
       return { output: buildFileTree(i.files) };
+    case "lines.authors":
+      // Who added each line, from the file's history (newest first).
+      return { output: lineAuthors(i.revisions, i.lines) };
+    case "pull.parse": {
+      // A pull request file: its fields, its body as read, and what is open.
+      const pull = pullEngine.parse(i.path, i.content, "hash");
+      const body = pulls.parsePullBody(pull.body);
+      const open = pulls.openItems(body);
+      return { output: sorted({ pull, body, open: { todos: open.todos.map((t) => t.line), topics: open.topics.map((t) => t.line) } }) };
+    }
+    case "pull.edit": {
+      // One edit of a body, as the app's buttons make them.
+      const a = i.args;
+      const body: string = i.body;
+      const result =
+        i.op === "discussion" ? pulls.addDiscussionReply(body, a.reply)
+        : i.op === "replyAt" ? pulls.addReplyAt(body, a.line, a.reply)
+        : i.op === "topic" ? pulls.addTopic(body, a.title, a.location ?? null, a.reply ?? null)
+        : i.op === "location" ? pulls.addLocation(body, a.line, a.location)
+        : i.op === "setTodo" ? pulls.setTodo(body, a.line, a.done)
+        : i.op === "dismiss" ? pulls.dismissTodo(body, a.line, a.reason)
+        : i.op === "promote" ? pulls.promoteTodo(body, a.line, a.reference)
+        : i.op === "shorten" ? pulls.shortenTopic(body, a.line, a.outcome)
+        : i.op === "replyText" ? pulls.replyText(a.reply)
+        : (() => { throw new Error(`Unknown op ${i.op}`); })();
+      return { output: result };
+    }
+    case "pull.write": {
+      // A new pull request file, or a file updated with an input checked first.
+      const input = pullEngine.validate(i.input);
+      return { output: i.original === undefined ? pullEngine.serializeNew(i.id, input, i.author) : pullEngine.serializeUpdate(i.original, input) };
+    }
+    case "pull.approvals": {
+      // Which verdicts count, and the conditions for merging.
+      const body = pulls.parsePullBody(i.body);
+      const approvals = pulls.approvalsOf(body.replies, i.reviewers, new Map(Object.entries(i.changes)), i.current);
+      const gates = pulls.gatesOf({ approvals, required: i.required, openTodos: i.openTodos, todosBlock: i.todosBlock, conflicts: i.conflicts, uncommitted: i.uncommitted, target: i.target });
+      return { output: sorted({ approvals, gates, revisions: pulls.verdictRevisions(body.replies), tasks: pulls.taskIdsOf({ source: i.source ?? "", title: i.title ?? "", body: i.body }, i.prefix ?? "GENBEYA") }) };
+    }
+    case "pull.misc": {
+      const pullsOn = (list: any[]) => list.map((p) => ({ ...p, reviewers: [], mergeCommit: null, body: "", hash: "", author: "", title: p.id, status: "open", path: `pulls/${p.id}.md` }));
+      return {
+        output: sorted({
+          next: i.next.map((n: any) => pullEngine.nextId(n.prefix, n.ids, (id: string) => n.taken.includes(id))),
+          files: i.files.map((f: string) => pullEngine.isPullFile(f, i.pullRoot)),
+          path: pullEngine.pathOf(i.pullRoot, "PR-9"),
+          merged: pullEngine.withBranches(pullsOn(i.present), pullsOn(i.onBranches)).map((p) => [p.id, p.branch ?? null]),
+        }),
+      };
+    }
     case "file.fragment": {
       // The lines and revision a file reference's fragment names, and the fragment written back.
       return {

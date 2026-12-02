@@ -1,0 +1,36 @@
+{
+  "id": "lines-authors",
+  "kind": "lines.authors",
+  "input": {
+    "revisions": [
+      {
+        "author": "Frank",
+        "before": "a\r\n**Frank — approved:** ok\r\n",
+        "after": "a\r\n**Frank — approved:** ok\r\n**Zoe — approved:** fine   \r\n"
+      },
+      {
+        "author": "Sam",
+        "before": "a\n",
+        "after": "a\n**Frank — approved:** ok\n"
+      },
+      {
+        "author": "Alex",
+        "before": null,
+        "after": "a\n"
+      },
+      {
+        "author": "Ghost",
+        "before": null,
+        "after": null
+      }
+    ],
+    "lines": [
+      "**Frank — approved:** ok",
+      "**Zoe — approved:** fine",
+      "a",
+      "missing",
+      "**Zoe — approved:** fine \t",
+      ""
+    ]
+  }
+}

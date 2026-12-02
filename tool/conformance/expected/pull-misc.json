@@ -1,0 +1,37 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "files": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "merged": [
+      [
+        "PR-1",
+        "z"
+      ],
+      [
+        "PR-2",
+        null
+      ],
+      [
+        "pr-3",
+        "x"
+      ],
+      [
+        "PR-10",
+        null
+      ]
+    ],
+    "next": [
+      "PR-8",
+      "PR-5",
+      "REV-1"
+    ],
+    "path": "pulls/PR-9.md"
+  }
+}

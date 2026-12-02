@@ -1,0 +1,15 @@
+{
+  "id": "pull-edit-crlf-discussion",
+  "kind": "pull.edit",
+  "input": {
+    "body": "Description.\r\n\r\n## Discussion\r\n\r\n**Alex — 2026-01-01 10:00+01:00:** One.\r\n",
+    "op": "discussion",
+    "args": {
+      "reply": {
+        "author": "Ada  Lovelace",
+        "date": "2026-12-02 10:30+01:00",
+        "text": "First line.\n\n  Second line after a blank.  \n"
+      }
+    }
+  }
+}

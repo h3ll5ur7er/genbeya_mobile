@@ -1,0 +1,16 @@
+{
+  "id": "pull-edit-bare-reply-at-location",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "replyAt",
+    "args": {
+      "line": -1,
+      "reply": {
+        "author": "Ada  Lovelace",
+        "date": "2026-12-02 10:30+01:00",
+        "text": "First line.\n\n  Second line after a blank.  \n"
+      }
+    }
+  }
+}

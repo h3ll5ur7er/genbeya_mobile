@@ -1,0 +1,4 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": "---\nid: PR-1\ntitle: Verify tokens\nstatus: merged\nsource: feature/x\ntarget: main\nreviewers:\n  - alex\n  - sam\nmerge_commit: ffffffffffffffffffffffffffffffffffffffff\n---\n\nBody text.\n\n- [ ] a to-do\n"
+}

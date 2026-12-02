@@ -1,0 +1,30 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "body": {
+      "description": "",
+      "discussion": [],
+      "replies": [],
+      "todos": [],
+      "topics": [],
+      "unreadable": []
+    },
+    "open": {
+      "todos": [],
+      "topics": []
+    },
+    "pull": {
+      "author": "",
+      "body": "",
+      "hash": "hash",
+      "id": "PR-1",
+      "mergeCommit": null,
+      "path": "pulls/bare.md",
+      "reviewers": [],
+      "source": "",
+      "status": "open",
+      "target": "",
+      "title": ""
+    }
+  }
+}

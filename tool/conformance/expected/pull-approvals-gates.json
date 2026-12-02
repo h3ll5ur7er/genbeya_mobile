@@ -1,0 +1,76 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "approvals": {
+      "changesRequested": [],
+      "effective": 1,
+      "reviewers": [
+        {
+          "approval": "effective",
+          "person": "Frank",
+          "reply": {
+            "author": "Frank",
+            "date": "2026-10-24T11:00+0200",
+            "line": 42,
+            "text": "Looks good.\nSecond line of the same reply.",
+            "verdict": {
+              "kind": "approved",
+              "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          }
+        },
+        {
+          "approval": null,
+          "person": "Alex",
+          "reply": {
+            "author": "Alex",
+            "date": "2026-10-25 08:00+02:00",
+            "line": 45,
+            "text": "Not yet.",
+            "verdict": {
+              "kind": "withdrew approval",
+              "revision": null
+            }
+          }
+        }
+      ],
+      "stale": 0,
+      "waitingFor": []
+    },
+    "gates": [
+      {
+        "key": "approvals",
+        "state": "passed",
+        "text": "No approvals needed"
+      },
+      {
+        "key": "changes",
+        "state": "passed",
+        "text": "No changes requested"
+      },
+      {
+        "key": "todos",
+        "state": "passed",
+        "text": "No open to-dos"
+      },
+      {
+        "key": "conflicts",
+        "state": "unknown",
+        "text": "Conflicts can't be checked (needs Git 2.38 or later, and both branches)"
+      },
+      {
+        "key": "uncommitted",
+        "state": "failed",
+        "text": "3 uncommitted changes in the checkout"
+      }
+    ],
+    "revisions": [
+      "bbbbbbb",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    "tasks": [
+      "GENBEYA-17"
+    ]
+  }
+}

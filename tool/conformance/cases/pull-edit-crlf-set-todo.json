@@ -1,0 +1,12 @@
+{
+  "id": "pull-edit-crlf-set-todo",
+  "kind": "pull.edit",
+  "input": {
+    "body": "Description.\r\n\r\n## Discussion\r\n\r\n**Alex — 2026-01-01 10:00+01:00:** One.\r\n",
+    "op": "setTodo",
+    "args": {
+      "line": -1,
+      "done": true
+    }
+  }
+}

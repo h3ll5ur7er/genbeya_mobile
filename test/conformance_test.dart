@@ -12,6 +12,9 @@ import 'package:genbeya_mobile/engines/people.dart';
 import 'package:genbeya_mobile/engines/people_engine.dart';
 import 'package:genbeya_mobile/engines/remote_url.dart';
 import 'package:genbeya_mobile/engines/search_engine.dart';
+import 'package:genbeya_mobile/engines/line_origins.dart';
+import 'package:genbeya_mobile/engines/pull_engine.dart';
+import 'package:genbeya_mobile/engines/pull_requests.dart';
 import 'package:genbeya_mobile/engines/references.dart';
 import 'package:genbeya_mobile/engines/repository_path.dart';
 import 'package:genbeya_mobile/engines/wiki_engine.dart';
@@ -397,6 +400,165 @@ Map<String, Object?> _run(String kind, Map<String, Object?> input) {
         return {
           'output': [for (final node in buildFileTree(files)) node.toJson()],
         };
+      case 'lines.authors':
+        return {
+          'output': lineAuthors([
+            for (final r
+                in (input['revisions']! as List).cast<Map<String, Object?>>())
+              (
+                author: r['author']! as String,
+                before: r['before'] as String?,
+                after: r['after'] as String?,
+              ),
+          ], (input['lines']! as List).cast<String>()),
+        };
+      case 'pull.parse':
+        final pull = _pulls.parse(
+          input['path']! as String,
+          input['content']! as String,
+          'hash',
+        );
+        final body = parsePullBody(pull.body);
+        final open = openItems(body);
+        return {
+          'output': _sorted({
+            'pull': pull.toJson(),
+            'body': _bodyJson(body),
+            'open': {
+              'todos': [for (final t in open.todos) t.line],
+              'topics': [for (final t in open.topics) t.line],
+            },
+          }),
+        };
+      case 'pull.edit':
+        final a = input['args']! as Map<String, Object?>;
+        final body = input['body']! as String;
+        int line() => (a['line']! as num).toInt();
+        return {
+          'output': switch (input['op']) {
+            'discussion' => addDiscussionReply(body, _newReply(a['reply'])!),
+            'replyAt' => addReplyAt(body, line(), _newReply(a['reply'])!),
+            'topic' => addTopic(
+              body,
+              a['title']! as String,
+              _newLocation(a['location']),
+              _newReply(a['reply']),
+            ),
+            'location' => addLocation(
+              body,
+              line(),
+              _newLocation(a['location'])!,
+            ),
+            'setTodo' => setTodo(body, line(), a['done']! as bool),
+            'dismiss' => dismissTodo(body, line(), a['reason']! as String),
+            'promote' => promoteTodo(body, line(), a['reference']! as String),
+            'shorten' => shortenTopic(body, line(), a['outcome']! as String),
+            'replyText' => replyText(_newReply(a['reply'])!),
+            final op => throw StateError('Unknown op $op'),
+          },
+        };
+      case 'pull.write':
+        final checked = _pulls.validate(
+          (input['input']! as Map).cast<String, Object?>(),
+        );
+        return {
+          'output': input.containsKey('original')
+              ? _pulls.serializeUpdate(input['original']! as String, checked)
+              : _pulls.serializeNew(
+                  input['id']! as String,
+                  checked,
+                  input['author']! as String,
+                ),
+        };
+      case 'pull.approvals':
+        final body = parsePullBody(input['body']! as String);
+        final approvals = approvalsOf(
+          body.replies,
+          (input['reviewers']! as List).cast<String>(),
+          (input['changes']! as Map).cast<String, String?>(),
+          input['current'] as String?,
+        );
+        final gates = gatesOf(
+          approvals: approvals,
+          required: (input['required']! as num).toInt(),
+          openTodos: (input['openTodos']! as num).toInt(),
+          todosBlock: input['todosBlock'] as bool? ?? true,
+          conflicts: input['conflicts'] as bool?,
+          uncommitted: (input['uncommitted'] as num?)?.toInt(),
+          target: input['target']! as String,
+        );
+        return {
+          'output': _sorted({
+            'approvals': {
+              'reviewers': [
+                for (final r in approvals.reviewers)
+                  {
+                    'person': r.person,
+                    'reply': _replyJson(r.reply),
+                    'approval': r.approval,
+                  },
+              ],
+              'effective': approvals.effective,
+              'stale': approvals.stale,
+              'changesRequested': approvals.changesRequested,
+              'waitingFor': approvals.waitingFor,
+            },
+            'gates': [
+              for (final g in gates)
+                {'key': g.key, 'state': g.state, 'text': g.text},
+            ],
+            'revisions': verdictRevisions(body.replies),
+            'tasks': taskIdsOf((
+              source: input['source'] as String? ?? '',
+              title: input['title'] as String? ?? '',
+              body: input['body']! as String,
+            ), input['prefix'] as String? ?? 'GENBEYA'),
+          }),
+        };
+      case 'pull.misc':
+        final root = input['pullRoot']! as String;
+        List<PullRequest> pullsOn(List<Object?> list) => [
+          for (final p in list.cast<Map<String, Object?>>())
+            PullRequest(
+              id: p['id']! as String,
+              path: 'pulls/${p['id']}.md',
+              title: p['id']! as String,
+              status: 'open',
+              author: '',
+              source: p['source']! as String,
+              target: '',
+              reviewers: const [],
+              mergeCommit: null,
+              body: '',
+              hash: '',
+              branch: p['branch'] as String?,
+            ),
+        ];
+        return {
+          'output': _sorted({
+            'next': [
+              for (final n
+                  in (input['next']! as List).cast<Map<String, Object?>>())
+                _pulls.nextId(
+                  n['prefix']! as String,
+                  (n['ids']! as List).cast<String>(),
+                  (id) => (n['taken']! as List).contains(id),
+                ),
+            ],
+            'files': [
+              for (final f in (input['files']! as List).cast<String>())
+                _pulls.isPullFile(f, root),
+            ],
+            'path': _pulls.pathOf(root, 'PR-9'),
+            'merged': [
+              for (final p in _pulls.withBranches(
+                pullsOn(input['present']! as List),
+                pullsOn(input['onBranches']! as List),
+              ))
+                [p.id, p.branch],
+            ],
+          }),
+        };
       case 'file.fragment':
         return {
           'output': [
@@ -594,6 +756,10 @@ Map<String, Object?> _run(String kind, Map<String, Object?> input) {
     return {'error': error.message, 'fromYaml': error.fromYaml};
   } on TaskException catch (error) {
     return {'error': error.message, 'fromYaml': error.fromYaml};
+  } on PullException catch (error) {
+    return {'error': error.message};
+  } on PullBodyException catch (error) {
+    return {'error': error.message};
   }
 }
 
@@ -621,4 +787,94 @@ Object? _orError(Object? Function() run) {
   } on TaskException catch (error) {
     return {'error': error.message};
   }
+}
+
+final _pulls = PullEngine();
+
+/// [value] with every map's keys in order, as the runner writes the pull
+/// request cases.
+Object? _sorted(Object? value) => switch (value) {
+  final List<Object?> list => [for (final v in list) _sorted(v)],
+  final Map<Object?, Object?> map => {
+    for (final key in map.keys.map((k) => k.toString()).toList()..sort())
+      key: _sorted(map[key]),
+  },
+  _ => value,
+};
+
+Map<String, Object?> _replyJson(PullReply r) => {
+  'author': r.author,
+  'date': r.date,
+  'verdict': r.verdict == null
+      ? null
+      : {'kind': r.verdict!.kind, 'revision': r.verdict!.revision},
+  'text': r.text,
+  'line': r.line,
+};
+
+Map<String, Object?> _todoJson(PullTodo t) => {
+  'text': t.text,
+  'done': t.done,
+  'line': t.line,
+};
+
+Map<String, Object?> _bodyJson(PullBody b) => {
+  'description': b.description,
+  'topics': [
+    for (final t in b.topics)
+      {
+        'title': t.title,
+        'outcome': t.outcome,
+        'replies': [for (final r in t.replies) _replyJson(r)],
+        'todos': [for (final x in t.todos) _todoJson(x)],
+        'locations': [
+          for (final l in t.locations)
+            {
+              'reference': l.reference,
+              'path': l.path,
+              'lines': l.lines == null
+                  ? null
+                  : {'from': l.lines!.from, 'to': l.lines!.to},
+              'revision': l.revision,
+              'suggestion': l.suggestion,
+              'replies': [for (final r in l.replies) _replyJson(r)],
+              'todos': [for (final x in l.todos) _todoJson(x)],
+              'line': l.line,
+              'end': l.end,
+            },
+        ],
+        'line': t.line,
+        'end': t.end,
+      },
+  ],
+  'discussion': [for (final r in b.discussion) _replyJson(r)],
+  'todos': [for (final t in b.todos) _todoJson(t)],
+  'replies': [for (final r in b.replies) _replyJson(r)],
+  'unreadable': b.unreadable,
+};
+
+NewReply? _newReply(Object? value) {
+  if (value is! Map) return null;
+  final verdict = value['verdict'];
+  return (
+    author: value['author']! as String,
+    date: value['date']! as String,
+    text: value['text']! as String,
+    verdict: verdict is Map
+        ? (
+            kind: verdict['kind']! as String,
+            revision: verdict['revision'] as String?,
+          )
+        : null,
+  );
+}
+
+NewLocation? _newLocation(Object? value) {
+  if (value is! Map) return null;
+  return (
+    reference: value['reference']! as String,
+    suggestion: value['suggestion'] as String?,
+    reply: _newReply(value['reply']),
+    todo: value['todo'] as String?,
+  );
 }

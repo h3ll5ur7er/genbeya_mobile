@@ -1,0 +1,12 @@
+{
+  "id": "pull-edit-full-unset-todo",
+  "kind": "pull.edit",
+  "input": {
+    "body": "Migrate to `verifyToken()`. Implements [[GENBEYA-17]].\n\n- [ ] Update the changelog\n\n## Review\n\n### Use the new verifier consistently\n\n**Alex — 2026-10-23 12:40+02:00:** Several callers need it;\navoid a sync wrapper.\n\n#### [[src/auth/login.ts#L42-L48@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]]\n\n```diff\n- const user = validateToken(token);\n+ const user = await verifyToken(token);\n```\n\n**Alex — 2026-10-23 12:41+02:00:** This caller can await directly.\n\n**Sam — 2026-10-24 09:20+02:00:** Done.\n\n- [x] Replace the deprecated call\n\n#### [[src/auth/session.ts#L81-L89@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|the session]]\n\n**Alex — 2026-10-23 12:44+02:00:** Keep expired and invalid tokens apart.\n\n- [ ] Preserve expired-versus-invalid handling\n\n### Naming\n\n**Outcome:** Keep `verifyToken`.\n\n**Frank – 2026-10-24 10:00:00Z — approved `bbbbbbb`:** Fine by me.\n\n## Discussion\n\n**Sam — 2026-10-23 09:10+02:00 — requested review:** Ready.\n\n**Alex — 2026-10-23 12:45+02:00 — requested changes at `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`:** See the verifier topic.\n\n**Frank - 2026-10-24T11:00+0200 — approved bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:** Looks good.\nSecond line of the same reply.\n\n**Alex — 2026-10-25 08:00+02:00 — withdrew approval:** Not yet.\n",
+    "op": "setTodo",
+    "args": {
+      "line": 22,
+      "done": false
+    }
+  }
+}

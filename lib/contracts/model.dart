@@ -450,3 +450,109 @@ class TaskTemplate {
     'fields': ?fields,
   };
 }
+
+/// A pull request's states, as Genbeya's `PULL_STATUSES`.
+const pullStatuses = ['draft', 'open', 'merged', 'closed'];
+
+/// A pull request file (`pulls/PR-7.md`), as Genbeya's `PullRequest`.
+class PullRequest {
+  const PullRequest({
+    required this.id,
+    required this.path,
+    required this.title,
+    required this.status,
+    required this.author,
+    required this.source,
+    required this.target,
+    required this.reviewers,
+    required this.mergeCommit,
+    required this.body,
+    required this.hash,
+    this.branch,
+  });
+
+  final String id;
+  final String path;
+  final String title;
+  final String status;
+  final String author;
+  final String source;
+  final String target;
+  final List<String> reviewers;
+
+  /// The commit that merged it, once merged.
+  final String? mergeCommit;
+
+  /// The local branch the file was read from, when it isn't where pull
+  /// requests live; null otherwise.
+  final String? branch;
+
+  /// Everything after the frontmatter.
+  final String body;
+  final String hash;
+
+  PullRequest onBranch(String branch) => PullRequest(
+    id: id,
+    path: path,
+    title: title,
+    status: status,
+    author: author,
+    source: source,
+    target: target,
+    reviewers: reviewers,
+    mergeCommit: mergeCommit,
+    body: body,
+    hash: hash,
+    branch: branch,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'path': path,
+    'title': title,
+    'status': status,
+    'author': author,
+    'source': source,
+    'target': target,
+    'reviewers': reviewers,
+    'mergeCommit': mergeCommit,
+    if (branch != null) 'branch': branch,
+    'body': body,
+    'hash': hash,
+  };
+}
+
+/// A pull request's editable properties, as Genbeya's `PullInput`.
+class PullInput {
+  const PullInput({
+    required this.title,
+    required this.status,
+    required this.source,
+    required this.target,
+    required this.reviewers,
+    required this.body,
+    this.setsMergeCommit = false,
+    this.mergeCommit,
+  });
+
+  final String title;
+  final String status;
+  final String source;
+  final String target;
+  final List<String> reviewers;
+  final String body;
+
+  /// Whether [mergeCommit] is given: null then removes it.
+  final bool setsMergeCommit;
+  final String? mergeCommit;
+
+  Map<String, Object?> toJson() => {
+    'title': title,
+    'status': status,
+    'source': source,
+    'target': target,
+    'reviewers': reviewers,
+    'body': body,
+    if (setsMergeCommit) 'mergeCommit': mergeCommit,
+  };
+}

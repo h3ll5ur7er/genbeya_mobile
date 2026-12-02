@@ -1,0 +1,15 @@
+{
+  "id": "pull-edit-bare-discussion",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "discussion",
+    "args": {
+      "reply": {
+        "author": "Ada  Lovelace",
+        "date": "2026-12-02 10:30+01:00",
+        "text": "First line.\n\n  Second line after a blank.  \n"
+      }
+    }
+  }
+}

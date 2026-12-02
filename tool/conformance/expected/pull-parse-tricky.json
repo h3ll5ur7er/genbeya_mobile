@@ -1,0 +1,117 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "body": {
+      "description": "Text before.\n\n```markdown\n## Review\n### Not a topic\n**Fake — 2026-01-01 10:00:** inside a fence\n- [ ] not a to-do\n```\n\n~~~~\n```\nstill fenced\n~~~~",
+      "discussion": [
+        {
+          "author": "Lee",
+          "date": "2026-02-03 04:05",
+          "line": 49,
+          "text": "upper case",
+          "verdict": {
+            "kind": "approved",
+            "revision": "abcdef1"
+          }
+        }
+      ],
+      "replies": [
+        {
+          "author": "Ann",
+          "date": "2026-02-03 04:05+01:00",
+          "line": 24,
+          "text": "under an unreadable range",
+          "verdict": null
+        },
+        {
+          "author": "Lee",
+          "date": "2026-02-03 04:05",
+          "line": 49,
+          "text": "upper case",
+          "verdict": {
+            "kind": "approved",
+            "revision": "abcdef1"
+          }
+        }
+      ],
+      "todos": [
+        {
+          "done": true,
+          "line": 26,
+          "text": "Indented, upper-case X"
+        },
+        {
+          "done": false,
+          "line": 27,
+          "text": "plus marker"
+        }
+      ],
+      "topics": [
+        {
+          "end": 43,
+          "line": 20,
+          "locations": [
+            {
+              "end": 36,
+              "line": 29,
+              "lines": null,
+              "path": "docs/Plan.md",
+              "reference": "docs/Plan.md",
+              "replies": [],
+              "revision": null,
+              "suggestion": "-old\n+new",
+              "todos": []
+            },
+            {
+              "end": 43,
+              "line": 36,
+              "lines": {
+                "from": 3,
+                "to": 3
+              },
+              "path": "README.md",
+              "reference": "README.md#L3",
+              "replies": [],
+              "revision": null,
+              "suggestion": "- a\n+ b",
+              "todos": []
+            }
+          ],
+          "outcome": null,
+          "replies": [],
+          "title": "First",
+          "todos": []
+        }
+      ],
+      "unreadable": [
+        "**Lost — 2026-01-01 10:00 — approved maybe:** an unknown verdict",
+        "**Bad heading - yesterday:** looks like a reply",
+        "#### not a reference"
+      ]
+    },
+    "open": {
+      "todos": [
+        27
+      ],
+      "topics": [
+        20
+      ]
+    },
+    "pull": {
+      "author": "",
+      "body": "Text before.\n\n```markdown\n## Review\n### Not a topic\n**Fake — 2026-01-01 10:00:** inside a fence\n- [ ] not a to-do\n```\n\n~~~~\n```\nstill fenced\n~~~~\n\n## Review\n\n**Lost — 2026-01-01 10:00 — approved maybe:** an unknown verdict\n\n**Bad heading - yesterday:** looks like a reply\n\n### First ###\n\n#### not a reference\n\n**Ann — 2026-02-03 04:05+01:00:** under an unreadable range\n\n  * [X] Indented, upper-case X\n+ [ ] plus marker\n\n#### [[docs/Plan.md]]\n\n````diff\n-old\n+new\n````\n\n#### [[README.md#L3]]\n\n~~~ diff\n- a\n+ b\n~~~\n\n# A top heading ends the review\n\n**Kim — 2026-02-03 04:05:** after the review\n\n## Discussion\n\n**Lee — 2026-02-03 04:05 — Approved `ABCDEF1`:** upper case\n",
+      "hash": "hash",
+      "id": "PR-12",
+      "mergeCommit": "0123456789abcdef0123456789abcdef01234567",
+      "path": "pulls/tricky.md",
+      "reviewers": [
+        "alex",
+        "sam"
+      ],
+      "source": "",
+      "status": "open",
+      "target": "",
+      "title": "Odd: things"
+    }
+  }
+}

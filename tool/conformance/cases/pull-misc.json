@@ -1,0 +1,79 @@
+{
+  "id": "pull-misc",
+  "kind": "pull.misc",
+  "input": {
+    "pullRoot": "pulls",
+    "next": [
+      {
+        "prefix": "PR",
+        "ids": [
+          "PR-1",
+          "pr-7",
+          "PR-x",
+          "OTHER-50"
+        ],
+        "taken": []
+      },
+      {
+        "prefix": "PR",
+        "ids": [
+          "PR-2"
+        ],
+        "taken": [
+          "PR-3",
+          "PR-4"
+        ]
+      },
+      {
+        "prefix": "REV",
+        "ids": [],
+        "taken": []
+      }
+    ],
+    "files": [
+      "pulls/PR-1.md",
+      "pulls/PR-1.MD",
+      "pulls/sub/PR-2.md",
+      "pulls/notes.txt",
+      "pullsx/PR-3.md",
+      "pulls"
+    ],
+    "present": [
+      {
+        "id": "PR-2",
+        "source": "a"
+      },
+      {
+        "id": "PR-10",
+        "source": "b"
+      }
+    ],
+    "onBranches": [
+      {
+        "id": "PR-3",
+        "source": "x",
+        "branch": "y"
+      },
+      {
+        "id": "pr-3",
+        "source": "x",
+        "branch": "x"
+      },
+      {
+        "id": "PR-2",
+        "source": "a",
+        "branch": "a"
+      },
+      {
+        "id": "PR-1",
+        "source": "z",
+        "branch": "z"
+      },
+      {
+        "id": "PR-3",
+        "source": "x",
+        "branch": "w"
+      }
+    ]
+  }
+}

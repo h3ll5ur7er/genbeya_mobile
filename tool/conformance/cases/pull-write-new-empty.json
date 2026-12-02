@@ -1,0 +1,16 @@
+{
+  "id": "pull-write-new-empty",
+  "kind": "pull.write",
+  "input": {
+    "id": "PR-9",
+    "input": {
+      "title": "  Verify   tokens ",
+      "status": "open",
+      "source": "feature/x",
+      "target": "main",
+      "reviewers": [],
+      "body": ""
+    },
+    "author": "Ada"
+  }
+}

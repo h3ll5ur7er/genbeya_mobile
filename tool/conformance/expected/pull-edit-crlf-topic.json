@@ -1,0 +1,4 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": "Description.\r\n\r\n## Review\r\n\r\n### A new topic\r\n\r\n**Ada Lovelace — 2026-12-02 10:30+01:00:** First line.\r\n  Second line after a blank.\r\n\r\n#### [[src/a.ts#L1-L2@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]]\r\n\r\n```diff\r\n-a\r\n+b\r\n```\r\n\r\n**Ada Lovelace — 2026-12-02 10:30+01:00:** First line.\r\n  Second line after a blank.\r\n\r\n- [ ] Fix it\r\n\r\n## Discussion\r\n\r\n**Alex — 2026-01-01 10:00+01:00:** One.\r\n"
+}

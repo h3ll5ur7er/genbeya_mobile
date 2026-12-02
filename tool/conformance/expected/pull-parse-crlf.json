@@ -1,0 +1,48 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "body": {
+      "description": "Description.",
+      "discussion": [
+        {
+          "author": "Alex",
+          "date": "2026-01-01 10:00+01:00",
+          "line": 4,
+          "text": "One.",
+          "verdict": null
+        }
+      ],
+      "replies": [
+        {
+          "author": "Alex",
+          "date": "2026-01-01 10:00+01:00",
+          "line": 4,
+          "text": "One.",
+          "verdict": null
+        }
+      ],
+      "todos": [],
+      "topics": [],
+      "unreadable": []
+    },
+    "open": {
+      "todos": [],
+      "topics": []
+    },
+    "pull": {
+      "author": "",
+      "body": "Description.\r\n\r\n## Discussion\r\n\r\n**Alex — 2026-01-01 10:00+01:00:** One.\r\n",
+      "hash": "hash",
+      "id": "PR-3",
+      "mergeCommit": null,
+      "path": "pulls/crlf.md",
+      "reviewers": [
+        "alex"
+      ],
+      "source": "a",
+      "status": "draft",
+      "target": "main",
+      "title": "CRLF"
+    }
+  }
+}

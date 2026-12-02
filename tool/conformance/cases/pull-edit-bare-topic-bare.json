@@ -1,0 +1,13 @@
+{
+  "id": "pull-edit-bare-topic-bare",
+  "kind": "pull.edit",
+  "input": {
+    "body": "",
+    "op": "topic",
+    "args": {
+      "title": "Bare",
+      "location": null,
+      "reply": null
+    }
+  }
+}
