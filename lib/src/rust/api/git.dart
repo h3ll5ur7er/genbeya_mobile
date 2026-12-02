@@ -421,6 +421,10 @@ Future<FileDiff> fileDiff({
   oldPath: oldPath,
 );
 
+/// The local and remote-tracking branches, newest first, at most `max`.
+Future<List<BranchTip>> branchTips({required String dir, required int max}) =>
+    RustLib.instance.api.crateApiGitBranchTips(dir: dir, max: max);
+
 @freezed
 sealed class TransferEvent with _$TransferEvent {
   const TransferEvent._();

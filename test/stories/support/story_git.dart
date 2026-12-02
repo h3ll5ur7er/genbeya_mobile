@@ -129,6 +129,22 @@ class StoryGit implements GitWriter {
     if (more == null) repo.shallow = false;
   }
 
+  /// Branches fetched for pull requests, oldest first.
+  final fetchedBranches = <List<String>>[];
+
+  /// Called when branches are fetched, to put them on the "remote".
+  void Function(List<String> branches)? onFetchBranches;
+
+  @override
+  Future<void> fetchBranches(
+    List<String> branches,
+    int? depth,
+    RemoteAccess access,
+  ) async {
+    fetchedBranches.add(branches);
+    onFetchBranches?.call(branches);
+  }
+
   @override
   Future<Rebased> rebase(
     String? branch,

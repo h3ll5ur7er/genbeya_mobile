@@ -70,6 +70,23 @@ class NativeGitWriter implements GitWriter {
       );
 
   @override
+  Future<void> fetchBranches(
+    List<String> branches,
+    int? depth,
+    RemoteAccess access,
+  ) => _mapped(
+    () => runTransfer(
+      core.fetchBranches(
+        dir: dir,
+        branches: branches,
+        depth: depth,
+        remote: _options(access),
+        operationId: BigInt.from(++_operation),
+      ),
+    ),
+  );
+
+  @override
   Future<void> deepen(int? more, RemoteAccess access) => _mapped(
     () => runTransfer(
       core.deepen(

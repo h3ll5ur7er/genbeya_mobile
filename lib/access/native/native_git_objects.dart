@@ -24,6 +24,79 @@ class NativeGitObjects implements GitObjects {
       core.mergeBase(dir: dir, a: a, b: b);
 
   @override
+  Future<List<BranchTip>> branchTips({int max = 50}) async => [
+    for (final tip in await core.branchTips(dir: dir, max: max))
+      (name: tip.name, commit: tip.commit, remote: tip.remote),
+  ];
+
+  @override
+  Future<PullComparison> compareBranches(
+    String source,
+    String target,
+    List<String> revisions, {
+    String? exclude,
+  }) async {
+    final c = await core.compareBranches(
+      dir: dir,
+      source: source,
+      target: target,
+      revisions: revisions,
+      exclude: exclude,
+    );
+    return (
+      head: c.head,
+      target: c.target,
+      base: c.base,
+      ahead: c.ahead,
+      behind: c.behind,
+      files: [
+        for (final f in c.files)
+          (status: f.status, path: f.path, oldPath: f.oldPath),
+      ],
+      change: c.change,
+      revisions: [
+        for (final r in c.revisions)
+          (revision: r.revision, commit: r.commit, change: r.change),
+      ],
+      conflicts: c.conflicts,
+    );
+  }
+
+  @override
+  Future<FileDiff> fileDiff(
+    String base,
+    String head,
+    String path, {
+    String? oldPath,
+  }) async {
+    final d = await core.fileDiff(
+      dir: dir,
+      base: base,
+      head: head,
+      path: path,
+      oldPath: oldPath,
+    );
+    return (
+      binary: d.binary,
+      hunks: [
+        for (final h in d.hunks)
+          (
+            header: h.header,
+            lines: [
+              for (final l in h.lines)
+                (
+                  origin: l.origin,
+                  oldLine: l.oldLine,
+                  newLine: l.newLine,
+                  text: l.text,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  @override
   Future<List<GitFile>> listFiles(String commit) async => [
     for (final file in await core.listFiles(dir: dir, commit: commit))
       GitFile(

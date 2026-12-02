@@ -38,6 +38,7 @@ Every story that is built has a test that follows its steps ([[GM-32]]): a widge
 | US-17 | `test/stories/us_17_point_at_code_test.dart` |
 | US-18 | `test/stories/us_18_fix_a_line_test.dart` |
 | US-28 | `test/stories/us_28_photo_test.dart`, and the image rules in `test/image_engine_test.dart` |
+| US-21 | `test/stories/us_21_not_ready_test.dart` (the reading parts of US-19 and US-20 too) |
 | US-22 | `test/sync_flow_test.dart` (through the core), and the merge rules in `test/task_merge_test.dart` |
 | US-23 | `test/sync_flow_test.dart` (through the core: the rescue, the desktop's merge, the deletion), `test/stories/us_23_rescue_test.dart` (the banner) |
 | US-24 | `test/stories/us_24_own_branch_test.dart`, and `test/sync_flow_test.dart` against a remote that refuses |

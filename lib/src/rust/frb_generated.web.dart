@@ -74,6 +74,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BranchStatus dco_decode_branch_status(dynamic raw);
 
   @protected
+  BranchTip dco_decode_branch_tip(dynamic raw);
+
+  @protected
   ChangedFile dco_decode_changed_file(dynamic raw);
 
   @protected
@@ -138,6 +141,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AuthorCount> dco_decode_list_author_count(dynamic raw);
+
+  @protected
+  List<BranchTip> dco_decode_list_branch_tip(dynamic raw);
 
   @protected
   List<ChangedFile> dco_decode_list_changed_file(dynamic raw);
@@ -297,6 +303,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BranchStatus sse_decode_branch_status(SseDeserializer deserializer);
 
   @protected
+  BranchTip sse_decode_branch_tip(SseDeserializer deserializer);
+
+  @protected
   ChangedFile sse_decode_changed_file(SseDeserializer deserializer);
 
   @protected
@@ -361,6 +370,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AuthorCount> sse_decode_list_author_count(SseDeserializer deserializer);
+
+  @protected
+  List<BranchTip> sse_decode_list_branch_tip(SseDeserializer deserializer);
 
   @protected
   List<ChangedFile> sse_decode_list_changed_file(SseDeserializer deserializer);
@@ -541,6 +553,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_branch_status(BranchStatus self, SseSerializer serializer);
 
   @protected
+  void sse_encode_branch_tip(BranchTip self, SseSerializer serializer);
+
+  @protected
   void sse_encode_changed_file(ChangedFile self, SseSerializer serializer);
 
   @protected
@@ -609,6 +624,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_author_count(
     List<AuthorCount> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_branch_tip(
+    List<BranchTip> self,
     SseSerializer serializer,
   );
 

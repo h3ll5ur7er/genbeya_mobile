@@ -8,6 +8,31 @@ import 'git.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+/// A branch this clone has: local (`main`) or the remote's (`origin/main`).
+class BranchTip {
+  final String name;
+  final String commit;
+  final bool remote;
+
+  const BranchTip({
+    required this.name,
+    required this.commit,
+    required this.remote,
+  });
+
+  @override
+  int get hashCode => name.hashCode ^ commit.hashCode ^ remote.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BranchTip &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          commit == other.commit &&
+          remote == other.remote;
+}
+
 /// A revision a verdict names, compared with the target: its commit, if
 /// this clone has it, and the change it holds.
 class ComparedRevision {

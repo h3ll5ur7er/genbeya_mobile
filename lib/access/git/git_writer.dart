@@ -67,6 +67,14 @@ abstract interface class GitWriter {
   /// or all of it when null.
   Future<void> deepen(int? more, RemoteAccess access);
 
+  /// Fetches a pull request's [branches] into their remote-tracking refs,
+  /// [depth] deep in a shallow clone, not added to what every sync fetches.
+  Future<void> fetchBranches(
+    List<String> branches,
+    int? depth,
+    RemoteAccess access,
+  );
+
   /// Replays [branch]'s local commits (the checked-out one when null) onto
   /// its upstream; [resolutions] by commit, then path.
   Future<Rebased> rebase(

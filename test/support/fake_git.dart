@@ -33,6 +33,49 @@ class FakeGit implements GitObjects {
   Future<String> changeId(String base, String head, {String? exclude}) async =>
       changes['$base..$head'] ?? 'change-$base-$head';
 
+  /// Branches this clone has, as the core would list them.
+  final tips = <BranchTip>[];
+
+  @override
+  Future<List<BranchTip>> branchTips({int max = 50}) async =>
+      tips.take(max).toList();
+
+  /// Comparisons by `source..target`.
+  final comparisons = <String, PullComparison>{};
+
+  @override
+  Future<PullComparison> compareBranches(
+    String source,
+    String target,
+    List<String> revisions, {
+    String? exclude,
+  }) async =>
+      comparisons['$source..$target'] ??
+      (
+        head: null,
+        target: null,
+        base: null,
+        ahead: 0,
+        behind: 0,
+        files: const <PullFile>[],
+        change: null,
+        revisions: [
+          for (final r in revisions) (revision: r, commit: null, change: null),
+        ],
+        conflicts: null,
+      );
+
+  /// Diffs by path.
+  final diffs = <String, FileDiff>{};
+
+  @override
+  Future<FileDiff> fileDiff(
+    String base,
+    String head,
+    String path, {
+    String? oldPath,
+  }) async => diffs[path] ?? (binary: false, hunks: const <DiffHunk>[]);
+
   /// Merge bases by `a..b`.
   final bases = <String, String>{};
 

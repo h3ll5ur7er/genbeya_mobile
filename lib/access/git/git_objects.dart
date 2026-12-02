@@ -61,6 +61,35 @@ typedef GrepLine = ({
   bool isMatch,
 });
 
+/// A branch this clone has: local (`main`) or the remote's (`origin/main`).
+typedef BranchTip = ({String name, String commit, bool remote});
+
+/// A file a pull request changes: `A`, `M`, `D`, `R`, `C` or `T`.
+typedef PullFile = ({String status, String path, String? oldPath});
+
+/// A revision a verdict names: its commit here, and the change it holds.
+typedef ComparedRevision = ({String revision, String? commit, String? change});
+
+/// What merging a source into a target brings (desktop's `PullComparison`).
+typedef PullComparison = ({
+  String? head,
+  String? target,
+  String? base,
+  int ahead,
+  int behind,
+  List<PullFile> files,
+  String? change,
+  List<ComparedRevision> revisions,
+  bool? conflicts,
+});
+
+/// A line of a diff: ` `, `+` or `-`, with its numbers on either side.
+typedef DiffLine = ({String origin, int? oldLine, int? newLine, String text});
+
+typedef DiffHunk = ({String header, List<DiffLine> lines});
+
+typedef FileDiff = ({bool binary, List<DiffHunk> hunks});
+
 abstract interface class GitObjects {
   /// The commit [revision] names, or null.
   Future<String?> resolveCommit(String revision);
@@ -84,6 +113,26 @@ abstract interface class GitObjects {
 
   /// The commit `git merge-base` names for [a] and [b], or null.
   Future<String?> mergeBase(String a, String b);
+
+  /// The local and remote-tracking branches, newest first, at most [max].
+  Future<List<BranchTip>> branchTips({int max = 50});
+
+  /// What merging [source] into [target] brings, and the changes the
+  /// [revisions] verdicts name hold ([[GM-20]]).
+  Future<PullComparison> compareBranches(
+    String source,
+    String target,
+    List<String> revisions, {
+    String? exclude,
+  });
+
+  /// One file's diff from [base] to [head] ([oldPath] before a rename).
+  Future<FileDiff> fileDiff(
+    String base,
+    String head,
+    String path, {
+    String? oldPath,
+  });
 
   /// A value of the repository's Git configuration.
   Future<String?> configValue(String key);
