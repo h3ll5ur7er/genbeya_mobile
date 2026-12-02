@@ -1451,3 +1451,29 @@ fn a_shallow_clone_deepens_on_demand() {
     assert!(!git::deepen(&phone, None, &none(), None, None).unwrap(), "nothing more to fetch");
     assert_eq!(sh(&phone, &["rev-parse", "HEAD"]), head, "the checkout stays");
 }
+
+#[test]
+fn a_pull_requests_branch_is_fetched_into_a_shallow_clone_without_joining_every_sync() {
+    let fixture = Fixture::new();
+    let seed = fixture.root.join("seed");
+    sh(&seed, &["switch", "-q", "main"]);
+    sh(&seed, &["switch", "-q", "-c", "feature"]);
+    fs::write(seed.join("docs/Log.md"), "# Log\n\nfeature\n").unwrap();
+    sh(&seed, &["commit", "-q", "-am", "Feature"]);
+    sh(&seed, &["push", "-q", "origin", "feature"]);
+    let daemon = GitDaemon::start(&fixture, 2);
+    let phone = fixture.root.join("phone");
+    git::clone(&daemon.url, &phone, Some("main"), &[], Some(2), &none(), None, None).unwrap();
+    let refspecs = sh(&phone, &["config", "--get-all", "remote.origin.fetch"]);
+
+    git::fetch_branches(&phone, &["feature".to_string()], Some(2), &none(), None, None).unwrap();
+    let feature = sh(&phone, &["rev-parse", "refs/remotes/origin/feature"]);
+    assert_eq!(feature, sh(&seed, &["rev-parse", "feature"]));
+    assert_eq!(sh(&phone, &["config", "--get-all", "remote.origin.fetch"]), refspecs, "not added to every sync");
+    assert!(git::head(&phone).unwrap().shallow);
+    let compared = genbeya_core::pulls::compare_branches(&phone, "origin/feature", "origin/main", &[], None).unwrap();
+    assert_eq!(compared.ahead, 1);
+    assert_eq!(compared.base.as_deref(), Some(sh(&seed, &["rev-parse", "main"]).as_str()));
+    assert_eq!(compared.files.len(), 1);
+    drop(daemon);
+}

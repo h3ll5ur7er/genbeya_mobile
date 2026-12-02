@@ -1507,7 +1507,7 @@ pub fn fetch(
     fetch_refspecs(&repo, &refspecs, remote_options, operation, progress, None)
 }
 
-fn fetch_refspecs(
+pub(crate) fn fetch_refspecs(
     repo: &Repository,
     refspecs: &[String],
     remote_options: &RemoteOptions,
@@ -1523,6 +1523,33 @@ fn fetch_refspecs(
         .fetch(&refs, Some(&mut options), None)
         .map_err(|e| network.explain(e, operation))?;
     Ok(())
+}
+
+/// Fetches `branches` of the remote into their remote-tracking refs, for
+/// pull requests, without adding them to what every sync fetches. A
+/// shallow clone fetches them `depth` commits deep.
+pub fn fetch_branches(
+    dir: &Path,
+    branches: &[String],
+    depth: Option<i32>,
+    remote_options: &RemoteOptions,
+    operation: Option<&Operation>,
+    progress: Option<&mut dyn FnMut(Progress)>,
+) -> Result<()> {
+    let repo = Repository::open(dir)?;
+    // The names come from pull request files: only branch names make refspecs.
+    for branch in branches {
+        let name = format!("refs/heads/{branch}");
+        if branch.starts_with('-') || branch.contains('*') || !git2::Reference::is_valid_name(&name) {
+            return Err(CoreError::InvalidArgument { message: format!("{branch} is not a branch name") });
+        }
+    }
+    let refspecs: Vec<String> = branches
+        .iter()
+        .map(|b| format!("+refs/heads/{b}:refs/remotes/{REMOTE}/{b}"))
+        .collect();
+    let depth = if repo.is_shallow() { depth } else { None };
+    fetch_refspecs(&repo, &refspecs, remote_options, operation, progress, depth)
 }
 
 /// libgit2's depth that fetches the whole history (GIT_FETCH_DEPTH_UNSHALLOW).

@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import '../git.dart';
+import '../pulls.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
@@ -373,6 +374,52 @@ Future<String?> mergeBase({
   required String a,
   required String b,
 }) => RustLib.instance.api.crateApiGitMergeBase(dir: dir, a: a, b: b);
+
+/// Fetches pull request branches into their remote-tracking refs, not
+/// added to what every sync fetches; `depth` deep in a shallow clone.
+Stream<TransferEvent> fetchBranches({
+  required String dir,
+  required List<String> branches,
+  int? depth,
+  required RemoteOptions remote,
+  required BigInt operationId,
+}) => RustLib.instance.api.crateApiGitFetchBranches(
+  dir: dir,
+  branches: branches,
+  depth: depth,
+  remote: remote,
+  operationId: operationId,
+);
+
+/// What merging `source` into `target` brings, as desktop's `compareBranches`.
+Future<PullComparison> compareBranches({
+  required String dir,
+  required String source,
+  required String target,
+  required List<String> revisions,
+  String? exclude,
+}) => RustLib.instance.api.crateApiGitCompareBranches(
+  dir: dir,
+  source: source,
+  target: target,
+  revisions: revisions,
+  exclude: exclude,
+);
+
+/// One file's diff from `base` to `head`, with line numbers.
+Future<FileDiff> fileDiff({
+  required String dir,
+  required String base,
+  required String head,
+  required String path,
+  String? oldPath,
+}) => RustLib.instance.api.crateApiGitFileDiff(
+  dir: dir,
+  base: base,
+  head: head,
+  path: path,
+  oldPath: oldPath,
+);
 
 @freezed
 sealed class TransferEvent with _$TransferEvent {

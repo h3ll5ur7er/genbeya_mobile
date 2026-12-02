@@ -16,6 +16,8 @@ import 'git.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 
+import 'pulls.dart';
+
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({
     required super.handler,
@@ -43,6 +45,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  bool dco_decode_box_autoadd_bool(dynamic raw);
 
   @protected
   CoreError dco_decode_box_autoadd_core_error(dynamic raw);
@@ -75,16 +80,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommitInfo dco_decode_commit_info(dynamic raw);
 
   @protected
+  ComparedRevision dco_decode_compared_revision(dynamic raw);
+
+  @protected
   Conflict dco_decode_conflict(dynamic raw);
 
   @protected
   CoreError dco_decode_core_error(dynamic raw);
 
   @protected
+  DiffHunk dco_decode_diff_hunk(dynamic raw);
+
+  @protected
+  DiffLine dco_decode_diff_line(dynamic raw);
+
+  @protected
   DiffSummary dco_decode_diff_summary(dynamic raw);
 
   @protected
   FileChange dco_decode_file_change(dynamic raw);
+
+  @protected
+  FileDiff dco_decode_file_diff(dynamic raw);
 
   @protected
   FileHistory dco_decode_file_history(dynamic raw);
@@ -129,7 +146,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CommitInfo> dco_decode_list_commit_info(dynamic raw);
 
   @protected
+  List<ComparedRevision> dco_decode_list_compared_revision(dynamic raw);
+
+  @protected
   List<Conflict> dco_decode_list_conflict(dynamic raw);
+
+  @protected
+  List<DiffHunk> dco_decode_list_diff_hunk(dynamic raw);
+
+  @protected
+  List<DiffLine> dco_decode_list_diff_line(dynamic raw);
 
   @protected
   List<FileChange> dco_decode_list_file_change(dynamic raw);
@@ -165,6 +191,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  bool? dco_decode_opt_box_autoadd_bool(dynamic raw);
+
+  @protected
   int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
 
   @protected
@@ -178,6 +207,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Progress dco_decode_progress(dynamic raw);
+
+  @protected
+  PullComparison dco_decode_pull_comparison(dynamic raw);
 
   @protected
   PushOutcome dco_decode_push_outcome(dynamic raw);
@@ -236,6 +268,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  bool sse_decode_box_autoadd_bool(SseDeserializer deserializer);
+
+  @protected
   CoreError sse_decode_box_autoadd_core_error(SseDeserializer deserializer);
 
   @protected
@@ -268,16 +303,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommitInfo sse_decode_commit_info(SseDeserializer deserializer);
 
   @protected
+  ComparedRevision sse_decode_compared_revision(SseDeserializer deserializer);
+
+  @protected
   Conflict sse_decode_conflict(SseDeserializer deserializer);
 
   @protected
   CoreError sse_decode_core_error(SseDeserializer deserializer);
 
   @protected
+  DiffHunk sse_decode_diff_hunk(SseDeserializer deserializer);
+
+  @protected
+  DiffLine sse_decode_diff_line(SseDeserializer deserializer);
+
+  @protected
   DiffSummary sse_decode_diff_summary(SseDeserializer deserializer);
 
   @protected
   FileChange sse_decode_file_change(SseDeserializer deserializer);
+
+  @protected
+  FileDiff sse_decode_file_diff(SseDeserializer deserializer);
 
   @protected
   FileHistory sse_decode_file_history(SseDeserializer deserializer);
@@ -322,7 +369,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CommitInfo> sse_decode_list_commit_info(SseDeserializer deserializer);
 
   @protected
+  List<ComparedRevision> sse_decode_list_compared_revision(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<Conflict> sse_decode_list_conflict(SseDeserializer deserializer);
+
+  @protected
+  List<DiffHunk> sse_decode_list_diff_hunk(SseDeserializer deserializer);
+
+  @protected
+  List<DiffLine> sse_decode_list_diff_line(SseDeserializer deserializer);
 
   @protected
   List<FileChange> sse_decode_list_file_change(SseDeserializer deserializer);
@@ -364,6 +422,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  bool? sse_decode_opt_box_autoadd_bool(SseDeserializer deserializer);
+
+  @protected
   int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
 
   @protected
@@ -379,6 +440,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Progress sse_decode_progress(SseDeserializer deserializer);
+
+  @protected
+  PullComparison sse_decode_pull_comparison(SseDeserializer deserializer);
 
   @protected
   PushOutcome sse_decode_push_outcome(SseDeserializer deserializer);
@@ -441,6 +505,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_bool(bool self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_core_error(
     CoreError self,
     SseSerializer serializer,
@@ -480,16 +547,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_commit_info(CommitInfo self, SseSerializer serializer);
 
   @protected
+  void sse_encode_compared_revision(
+    ComparedRevision self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_conflict(Conflict self, SseSerializer serializer);
 
   @protected
   void sse_encode_core_error(CoreError self, SseSerializer serializer);
 
   @protected
+  void sse_encode_diff_hunk(DiffHunk self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_diff_line(DiffLine self, SseSerializer serializer);
+
+  @protected
   void sse_encode_diff_summary(DiffSummary self, SseSerializer serializer);
 
   @protected
   void sse_encode_file_change(FileChange self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_file_diff(FileDiff self, SseSerializer serializer);
 
   @protected
   void sse_encode_file_history(FileHistory self, SseSerializer serializer);
@@ -543,7 +625,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_compared_revision(
+    List<ComparedRevision> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_conflict(List<Conflict> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_diff_hunk(List<DiffHunk> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_diff_line(List<DiffLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_file_change(
@@ -600,6 +694,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_bool(bool? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
 
   @protected
@@ -619,6 +716,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_progress(Progress self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_pull_comparison(
+    PullComparison self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_push_outcome(PushOutcome self, SseSerializer serializer);

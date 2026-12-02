@@ -171,3 +171,209 @@ pub fn merge_base(dir: &Path, a: &str, b: &str) -> Result<Option<String>> {
         Err(e) => Err(e.into()),
     }
 }
+
+/// A revision a verdict names, compared with the target: its commit, if
+/// this clone has it, and the change it holds.
+#[derive(Debug, Clone)]
+pub struct ComparedRevision {
+    pub revision: String,
+    pub commit: Option<String>,
+    pub change: Option<String>,
+}
+
+/// What merging a source into a target brings (desktop's `compareBranches`).
+#[derive(Debug, Clone)]
+pub struct PullComparison {
+    pub head: Option<String>,
+    pub target: Option<String>,
+    /// Where they meet; None when this clone's history doesn't reach it.
+    pub base: Option<String>,
+    pub ahead: u32,
+    pub behind: u32,
+    pub files: Vec<crate::git::ChangedFile>,
+    pub change: Option<String>,
+    pub revisions: Vec<ComparedRevision>,
+    /// Whether merging conflicts; None when it can't be worked out.
+    pub conflicts: Option<bool>,
+}
+
+fn commit_of(repo: &Repository, revision: &str) -> Option<git2::Oid> {
+    if revision.starts_with('-') || revision.contains("..") || revision.contains(':') {
+        return None;
+    }
+    repo.revparse_single(revision).ok()?.peel_to_commit().ok().map(|c| c.id())
+}
+
+fn base_of(repo: &Repository, a: git2::Oid, b: git2::Oid) -> Option<git2::Oid> {
+    repo.merge_base(a, b).ok()
+}
+
+/// Compares `source` with `target` (revisions this clone resolves, such as
+/// `origin/feature`), and the `revisions` verdicts name with `target`.
+pub fn compare_branches(
+    dir: &Path,
+    source: &str,
+    target: &str,
+    revisions: &[String],
+    exclude: Option<&str>,
+) -> Result<PullComparison> {
+    let repo = Repository::open(dir)?;
+    let head = commit_of(&repo, source);
+    let target_commit = commit_of(&repo, target);
+    let compared = |revision: &String| -> Result<ComparedRevision> {
+        let commit = commit_of(&repo, revision);
+        let change = match (commit, target_commit) {
+            (Some(commit), Some(target)) => match base_of(&repo, target, commit) {
+                Some(base) => Some(change_id(dir, &base.to_string(), &commit.to_string(), exclude)?),
+                None => None,
+            },
+            _ => None,
+        };
+        Ok(ComparedRevision { revision: revision.clone(), commit: commit.map(|c| c.to_string()), change })
+    };
+    let revisions = revisions.iter().map(compared).collect::<Result<Vec<_>>>()?;
+    let (Some(head), Some(target)) = (head, target_commit) else {
+        return Ok(PullComparison {
+            head: head.map(|c| c.to_string()),
+            target: target_commit.map(|c| c.to_string()),
+            base: None,
+            ahead: 0,
+            behind: 0,
+            files: vec![],
+            change: None,
+            revisions,
+            conflicts: None,
+        });
+    };
+    let base = base_of(&repo, target, head);
+    let (ahead, behind) = repo.graph_ahead_behind(head, target).unwrap_or((0, 0));
+    let mut files = vec![];
+    let mut change = None;
+    if let Some(base) = base {
+        let mut options = DiffOptions::new();
+        options.indent_heuristic(true);
+        let mut diff = repo.diff_tree_to_tree(
+            Some(&repo.find_commit(base)?.tree()?),
+            Some(&repo.find_commit(head)?.tree()?),
+            Some(&mut options),
+        )?;
+        // `git diff -M`: renames at Git's 50% similarity.
+        diff.find_similar(Some(git2::DiffFindOptions::new().renames(true)))?;
+        files = diff
+            .deltas()
+            .map(|d| {
+                let status = match d.status() {
+                    Delta::Added => "A",
+                    Delta::Deleted => "D",
+                    Delta::Renamed => "R",
+                    Delta::Copied => "C",
+                    Delta::Typechange => "T",
+                    _ => "M",
+                };
+                let path = d.new_file().path().or(d.old_file().path());
+                crate::git::ChangedFile {
+                    status: status.into(),
+                    path: path.map(|p| p.to_string_lossy().into()).unwrap_or_default(),
+                    old_path: matches!(d.status(), Delta::Renamed | Delta::Copied)
+                        .then(|| d.old_file().path().map(|p| p.to_string_lossy().into()))
+                        .flatten(),
+                }
+            })
+            .collect();
+        change = Some(change_id(dir, &base.to_string(), &head.to_string(), exclude)?);
+    }
+    let conflicts = repo
+        .merge_commits(&repo.find_commit(target)?, &repo.find_commit(head)?, None)
+        .ok()
+        .map(|index| index.has_conflicts());
+    Ok(PullComparison {
+        head: Some(head.to_string()),
+        target: Some(target.to_string()),
+        base: base.map(|b| b.to_string()),
+        ahead: ahead as u32,
+        behind: behind as u32,
+        files,
+        change,
+        revisions,
+        conflicts,
+    })
+}
+
+/// A line of a file's diff: ' ', '+' or '-', with its numbers in the old
+/// and the new file.
+#[derive(Debug, Clone)]
+pub struct DiffLine {
+    pub origin: String,
+    pub old_line: Option<u32>,
+    pub new_line: Option<u32>,
+    pub text: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct DiffHunk {
+    pub header: String,
+    pub lines: Vec<DiffLine>,
+}
+
+/// One file's diff, for the Files tab.
+#[derive(Debug, Clone)]
+pub struct FileDiff {
+    pub binary: bool,
+    pub hunks: Vec<DiffHunk>,
+}
+
+/// The diff of `path` (`old_path` before, for a rename) from `base` to `head`.
+pub fn file_diff(dir: &Path, base: &str, head: &str, path: &str, old_path: Option<&str>) -> Result<FileDiff> {
+    let repo = Repository::open(dir)?;
+    let base = repo.revparse_single(base)?.peel_to_tree()?;
+    let head = repo.revparse_single(head)?.peel_to_tree()?;
+    let mut options = DiffOptions::new();
+    options
+        .indent_heuristic(true)
+        .context_lines(3)
+        .disable_pathspec_match(true)
+        .pathspec(path);
+    if let Some(old) = old_path {
+        options.pathspec(old);
+    }
+    let mut diff = repo.diff_tree_to_tree(Some(&base), Some(&head), Some(&mut options))?;
+    if old_path.is_some() {
+        diff.find_similar(Some(git2::DiffFindOptions::new().renames(true)))?;
+    }
+    let mut result = FileDiff { binary: false, hunks: vec![] };
+    for index in 0..diff.deltas().len() {
+        let delta = diff.get_delta(index).unwrap();
+        let new_path = delta.new_file().path().map(|p| p.to_string_lossy().to_string());
+        if new_path.as_deref() != Some(path) && delta.old_file().path().map(|p| p.to_string_lossy().to_string()).as_deref() != Some(path) {
+            continue;
+        }
+        let Some(patch) = Patch::from_diff(&diff, index)? else { continue };
+        if patch.delta().flags().is_binary() {
+            result.binary = true;
+            continue;
+        }
+        for h in 0..patch.num_hunks() {
+            let (hunk, count) = patch.hunk(h)?;
+            let mut lines = vec![];
+            for l in 0..count {
+                let line = patch.line_in_hunk(h, l)?;
+                let origin = line.origin();
+                if !matches!(origin, ' ' | '+' | '-') {
+                    continue;
+                }
+                let text = String::from_utf8_lossy(line.content());
+                lines.push(DiffLine {
+                    origin: origin.to_string(),
+                    old_line: line.old_lineno(),
+                    new_line: line.new_lineno(),
+                    text: text.trim_end_matches('\n').trim_end_matches('\r').to_string(),
+                });
+            }
+            result.hunks.push(DiffHunk {
+                header: String::from_utf8_lossy(hunk.header()).trim_end().to_string(),
+                lines,
+            });
+        }
+    }
+    Ok(result)
+}

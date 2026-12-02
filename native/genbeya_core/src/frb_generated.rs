@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1022127674;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1521009595;
 
 // Section: executor
 
@@ -459,6 +459,49 @@ fn wire__crate__api__git__commit_onto_branch_impl(
         },
     )
 }
+fn wire__crate__api__git__compare_branches_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "compare_branches",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_dir = <String>::sse_decode(&mut deserializer);
+            let api_source = <String>::sse_decode(&mut deserializer);
+            let api_target = <String>::sse_decode(&mut deserializer);
+            let api_revisions = <Vec<String>>::sse_decode(&mut deserializer);
+            let api_exclude = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::git::CoreError>((move || {
+                    let output_ok = crate::api::git::compare_branches(
+                        api_dir,
+                        api_source,
+                        api_target,
+                        api_revisions,
+                        api_exclude,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__git__config_value_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -679,6 +722,97 @@ fn wire__crate__api__git__fetch_impl(
                         api_remote,
                         api_operation_id,
                         api_events,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__git__fetch_branches_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "fetch_branches",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_dir = <String>::sse_decode(&mut deserializer);
+            let api_branches = <Vec<String>>::sse_decode(&mut deserializer);
+            let api_depth = <Option<u32>>::sse_decode(&mut deserializer);
+            let api_remote = <crate::git::RemoteOptions>::sse_decode(&mut deserializer);
+            let api_operation_id = <u64>::sse_decode(&mut deserializer);
+            let api_events = <StreamSink<
+                crate::api::git::TransferEvent,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::git::CoreError>((move || {
+                    let output_ok = crate::api::git::fetch_branches(
+                        api_dir,
+                        api_branches,
+                        api_depth,
+                        api_remote,
+                        api_operation_id,
+                        api_events,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__git__file_diff_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "file_diff",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_dir = <String>::sse_decode(&mut deserializer);
+            let api_base = <String>::sse_decode(&mut deserializer);
+            let api_head = <String>::sse_decode(&mut deserializer);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            let api_old_path = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::git::CoreError>((move || {
+                    let output_ok = crate::api::git::file_diff(
+                        api_dir,
+                        api_base,
+                        api_head,
+                        api_path,
+                        api_old_path,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -1579,6 +1713,20 @@ impl SseDecode for crate::git::CommitInfo {
     }
 }
 
+impl SseDecode for crate::pulls::ComparedRevision {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_revision = <String>::sse_decode(deserializer);
+        let mut var_commit = <Option<String>>::sse_decode(deserializer);
+        let mut var_change = <Option<String>>::sse_decode(deserializer);
+        return crate::pulls::ComparedRevision {
+            revision: var_revision,
+            commit: var_commit,
+            change: var_change,
+        };
+    }
+}
+
 impl SseDecode for crate::git::Conflict {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1650,6 +1798,34 @@ impl SseDecode for crate::git::CoreError {
     }
 }
 
+impl SseDecode for crate::pulls::DiffHunk {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_header = <String>::sse_decode(deserializer);
+        let mut var_lines = <Vec<crate::pulls::DiffLine>>::sse_decode(deserializer);
+        return crate::pulls::DiffHunk {
+            header: var_header,
+            lines: var_lines,
+        };
+    }
+}
+
+impl SseDecode for crate::pulls::DiffLine {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_origin = <String>::sse_decode(deserializer);
+        let mut var_oldLine = <Option<u32>>::sse_decode(deserializer);
+        let mut var_newLine = <Option<u32>>::sse_decode(deserializer);
+        let mut var_text = <String>::sse_decode(deserializer);
+        return crate::pulls::DiffLine {
+            origin: var_origin,
+            old_line: var_oldLine,
+            new_line: var_newLine,
+            text: var_text,
+        };
+    }
+}
+
 impl SseDecode for crate::git::DiffSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1674,6 +1850,18 @@ impl SseDecode for crate::git::FileChange {
         return crate::git::FileChange {
             path: var_path,
             content: var_content,
+        };
+    }
+}
+
+impl SseDecode for crate::pulls::FileDiff {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_binary = <bool>::sse_decode(deserializer);
+        let mut var_hunks = <Vec<crate::pulls::DiffHunk>>::sse_decode(deserializer);
+        return crate::pulls::FileDiff {
+            binary: var_binary,
+            hunks: var_hunks,
         };
     }
 }
@@ -1868,6 +2056,18 @@ impl SseDecode for Vec<crate::git::CommitInfo> {
     }
 }
 
+impl SseDecode for Vec<crate::pulls::ComparedRevision> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::pulls::ComparedRevision>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::git::Conflict> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1875,6 +2075,30 @@ impl SseDecode for Vec<crate::git::Conflict> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::git::Conflict>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::pulls::DiffHunk> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::pulls::DiffHunk>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::pulls::DiffLine> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::pulls::DiffLine>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -2011,6 +2235,17 @@ impl SseDecode for Option<String> {
     }
 }
 
+impl SseDecode for Option<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<bool>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<i32> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2069,6 +2304,32 @@ impl SseDecode for crate::git::Progress {
             indexed_deltas: var_indexedDeltas,
             total_deltas: var_totalDeltas,
             received_bytes: var_receivedBytes,
+        };
+    }
+}
+
+impl SseDecode for crate::pulls::PullComparison {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_head = <Option<String>>::sse_decode(deserializer);
+        let mut var_target = <Option<String>>::sse_decode(deserializer);
+        let mut var_base = <Option<String>>::sse_decode(deserializer);
+        let mut var_ahead = <u32>::sse_decode(deserializer);
+        let mut var_behind = <u32>::sse_decode(deserializer);
+        let mut var_files = <Vec<crate::git::ChangedFile>>::sse_decode(deserializer);
+        let mut var_change = <Option<String>>::sse_decode(deserializer);
+        let mut var_revisions = <Vec<crate::pulls::ComparedRevision>>::sse_decode(deserializer);
+        let mut var_conflicts = <Option<bool>>::sse_decode(deserializer);
+        return crate::pulls::PullComparison {
+            head: var_head,
+            target: var_target,
+            base: var_base,
+            ahead: var_ahead,
+            behind: var_behind,
+            files: var_files,
+            change: var_change,
+            revisions: var_revisions,
+            conflicts: var_conflicts,
         };
     }
 }
@@ -2266,32 +2527,35 @@ fn pde_ffi_dispatcher_primary_impl(
         9 => wire__crate__api__git__commit_authors_impl(port, ptr, rust_vec_len, data_len),
         10 => wire__crate__api__git__commit_files_impl(port, ptr, rust_vec_len, data_len),
         11 => wire__crate__api__git__commit_onto_branch_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__git__config_value_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__git__deepen_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__git__delete_branch_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__git__diff_from_merge_base_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__git__fetch_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__git__file_history_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__git__generate_ssh_key_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__git__grep_files_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__git__grep_lines_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__git__head_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__git__list_files_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__git__log_path_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__git__merge_base_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__git__merge_conflicts_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__git__push_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__git__read_blob_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__git__read_blobs_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__git__read_file_at_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__git__rebase_branch_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__git__remote_branches_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__git__resolve_commit_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__git__set_branch_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__git__set_ca_locations_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__git__set_config_value_impl(port, ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__git__switch_branch_impl(port, ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__git__unpushed_commits_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__git__compare_branches_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__git__config_value_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__git__deepen_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__git__delete_branch_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__git__diff_from_merge_base_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__git__fetch_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__git__fetch_branches_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__git__file_diff_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__git__file_history_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__git__generate_ssh_key_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__git__grep_files_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__git__grep_lines_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__git__head_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__git__list_files_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__git__log_path_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__git__merge_base_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__git__merge_conflicts_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__git__push_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__git__read_blob_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__git__read_blobs_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__git__read_file_at_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__git__rebase_branch_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__git__remote_branches_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__git__resolve_commit_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__git__set_branch_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__git__set_ca_locations_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__git__set_config_value_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__git__switch_branch_impl(port, ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__git__unpushed_commits_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2305,7 +2569,7 @@ fn pde_ffi_dispatcher_sync_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         4 => wire__crate__api__git__cancel_operation_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__git__core_version_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__git__core_version_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2421,6 +2685,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::git::CommitInfo> for crate::git::C
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::pulls::ComparedRevision {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.revision.into_into_dart().into_dart(),
+            self.commit.into_into_dart().into_dart(),
+            self.change.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::pulls::ComparedRevision
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::pulls::ComparedRevision>
+    for crate::pulls::ComparedRevision
+{
+    fn into_into_dart(self) -> crate::pulls::ComparedRevision {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::git::Conflict {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2485,6 +2771,40 @@ impl flutter_rust_bridge::IntoIntoDart<crate::git::CoreError> for crate::git::Co
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::pulls::DiffHunk {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.header.into_into_dart().into_dart(),
+            self.lines.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::pulls::DiffHunk {}
+impl flutter_rust_bridge::IntoIntoDart<crate::pulls::DiffHunk> for crate::pulls::DiffHunk {
+    fn into_into_dart(self) -> crate::pulls::DiffHunk {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::pulls::DiffLine {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.origin.into_into_dart().into_dart(),
+            self.old_line.into_into_dart().into_dart(),
+            self.new_line.into_into_dart().into_dart(),
+            self.text.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::pulls::DiffLine {}
+impl flutter_rust_bridge::IntoIntoDart<crate::pulls::DiffLine> for crate::pulls::DiffLine {
+    fn into_into_dart(self) -> crate::pulls::DiffLine {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::git::DiffSummary {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2515,6 +2835,22 @@ impl flutter_rust_bridge::IntoDart for crate::git::FileChange {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::git::FileChange {}
 impl flutter_rust_bridge::IntoIntoDart<crate::git::FileChange> for crate::git::FileChange {
     fn into_into_dart(self) -> crate::git::FileChange {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::pulls::FileDiff {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.binary.into_into_dart().into_dart(),
+            self.hunks.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::pulls::FileDiff {}
+impl flutter_rust_bridge::IntoIntoDart<crate::pulls::FileDiff> for crate::pulls::FileDiff {
+    fn into_into_dart(self) -> crate::pulls::FileDiff {
         self
     }
 }
@@ -2678,6 +3014,31 @@ impl flutter_rust_bridge::IntoDart for crate::git::Progress {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::git::Progress {}
 impl flutter_rust_bridge::IntoIntoDart<crate::git::Progress> for crate::git::Progress {
     fn into_into_dart(self) -> crate::git::Progress {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::pulls::PullComparison {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.head.into_into_dart().into_dart(),
+            self.target.into_into_dart().into_dart(),
+            self.base.into_into_dart().into_dart(),
+            self.ahead.into_into_dart().into_dart(),
+            self.behind.into_into_dart().into_dart(),
+            self.files.into_into_dart().into_dart(),
+            self.change.into_into_dart().into_dart(),
+            self.revisions.into_into_dart().into_dart(),
+            self.conflicts.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::pulls::PullComparison {}
+impl flutter_rust_bridge::IntoIntoDart<crate::pulls::PullComparison>
+    for crate::pulls::PullComparison
+{
+    fn into_into_dart(self) -> crate::pulls::PullComparison {
         self
     }
 }
@@ -2948,6 +3309,15 @@ impl SseEncode for crate::git::CommitInfo {
     }
 }
 
+impl SseEncode for crate::pulls::ComparedRevision {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.revision, serializer);
+        <Option<String>>::sse_encode(self.commit, serializer);
+        <Option<String>>::sse_encode(self.change, serializer);
+    }
+}
+
 impl SseEncode for crate::git::Conflict {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3003,6 +3373,24 @@ impl SseEncode for crate::git::CoreError {
     }
 }
 
+impl SseEncode for crate::pulls::DiffHunk {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.header, serializer);
+        <Vec<crate::pulls::DiffLine>>::sse_encode(self.lines, serializer);
+    }
+}
+
+impl SseEncode for crate::pulls::DiffLine {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.origin, serializer);
+        <Option<u32>>::sse_encode(self.old_line, serializer);
+        <Option<u32>>::sse_encode(self.new_line, serializer);
+        <String>::sse_encode(self.text, serializer);
+    }
+}
+
 impl SseEncode for crate::git::DiffSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3018,6 +3406,14 @@ impl SseEncode for crate::git::FileChange {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.path, serializer);
         <Option<Vec<u8>>>::sse_encode(self.content, serializer);
+    }
+}
+
+impl SseEncode for crate::pulls::FileDiff {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.binary, serializer);
+        <Vec<crate::pulls::DiffHunk>>::sse_encode(self.hunks, serializer);
     }
 }
 
@@ -3155,12 +3551,42 @@ impl SseEncode for Vec<crate::git::CommitInfo> {
     }
 }
 
+impl SseEncode for Vec<crate::pulls::ComparedRevision> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::pulls::ComparedRevision>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::git::Conflict> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::git::Conflict>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::pulls::DiffHunk> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::pulls::DiffHunk>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::pulls::DiffLine> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::pulls::DiffLine>::sse_encode(item, serializer);
         }
     }
 }
@@ -3275,6 +3701,16 @@ impl SseEncode for Option<String> {
     }
 }
 
+impl SseEncode for Option<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <bool>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<i32> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3323,6 +3759,21 @@ impl SseEncode for crate::git::Progress {
         <u32>::sse_encode(self.indexed_deltas, serializer);
         <u32>::sse_encode(self.total_deltas, serializer);
         <u64>::sse_encode(self.received_bytes, serializer);
+    }
+}
+
+impl SseEncode for crate::pulls::PullComparison {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.head, serializer);
+        <Option<String>>::sse_encode(self.target, serializer);
+        <Option<String>>::sse_encode(self.base, serializer);
+        <u32>::sse_encode(self.ahead, serializer);
+        <u32>::sse_encode(self.behind, serializer);
+        <Vec<crate::git::ChangedFile>>::sse_encode(self.files, serializer);
+        <Option<String>>::sse_encode(self.change, serializer);
+        <Vec<crate::pulls::ComparedRevision>>::sse_encode(self.revisions, serializer);
+        <Option<bool>>::sse_encode(self.conflicts, serializer);
     }
 }
 

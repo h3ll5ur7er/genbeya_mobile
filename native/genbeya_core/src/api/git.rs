@@ -357,3 +357,50 @@ pub fn change_id(dir: String, base: String, head: String, exclude: Option<String
 pub fn merge_base(dir: String, a: String, b: String) -> Result<Option<String>, CoreError> {
     crate::pulls::merge_base(Path::new(&dir), &a, &b)
 }
+
+/// Fetches pull request branches into their remote-tracking refs, not
+/// added to what every sync fetches; `depth` deep in a shallow clone.
+pub fn fetch_branches(
+    dir: String,
+    branches: Vec<String>,
+    depth: Option<u32>,
+    remote: RemoteOptions,
+    operation_id: u64,
+    events: StreamSink<TransferEvent>,
+) -> Result<(), CoreError> {
+    let operation = Operation::start(operation_id);
+    let mut report = |p: Progress| {
+        let _ = events.add(TransferEvent::Progress(p));
+    };
+    let result = git::fetch_branches(
+        Path::new(&dir),
+        &branches,
+        depth.map(|d| d.min(i32::MAX as u32) as i32),
+        &remote,
+        Some(&operation),
+        Some(&mut report),
+    );
+    finish(&events, result)
+}
+
+/// What merging `source` into `target` brings, as desktop's `compareBranches`.
+pub fn compare_branches(
+    dir: String,
+    source: String,
+    target: String,
+    revisions: Vec<String>,
+    exclude: Option<String>,
+) -> Result<crate::pulls::PullComparison, CoreError> {
+    crate::pulls::compare_branches(Path::new(&dir), &source, &target, &revisions, exclude.as_deref())
+}
+
+/// One file's diff from `base` to `head`, with line numbers.
+pub fn file_diff(
+    dir: String,
+    base: String,
+    head: String,
+    path: String,
+    old_path: Option<String>,
+) -> Result<crate::pulls::FileDiff, CoreError> {
+    crate::pulls::file_diff(Path::new(&dir), &base, &head, &path, old_path.as_deref())
+}
