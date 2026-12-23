@@ -98,6 +98,28 @@ class ContentWriter {
     return last ?? (throw ArgumentError('Nothing to write.'));
   });
 
+  /// Commits [files] onto [branch], which isn't checked out, whatever area
+  /// they belong to: a pull request's reply on its source branch (D9). A
+  /// branch only the remote has is made from it, tracking it.
+  Future<String> writeOnto(
+    String branch,
+    Map<String, String?> files,
+    String message,
+  ) => _serial(() async {
+    final who = await signer();
+    return git.commitOntoBranch(
+      branch,
+      {
+        for (final e in files.entries)
+          e.key: e.value == null
+              ? null
+              : Uint8List.fromList(utf8.encode(e.value!)),
+      },
+      message,
+      who,
+    );
+  });
+
   /// Commits a write the app was stopped during, if the journal holds one
   /// and its files are still uncommitted; true when it did.
   Future<bool> recover() => _serial(() async {

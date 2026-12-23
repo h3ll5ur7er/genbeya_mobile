@@ -1447,6 +1447,17 @@ pub fn commit_onto_branch(
             let remote = repo
                 .find_reference(&format!("refs/remotes/{REMOTE}/{branch}"))?
                 .peel_to_commit()?;
+            // A branch the phone commits to is one it works on: from now on
+            // every sync fetches it, which tracking it needs as well.
+            let spec = format!("+refs/heads/{branch}:refs/remotes/{REMOTE}/{branch}");
+            let every = format!("+refs/heads/*:refs/remotes/{REMOTE}/*");
+            let configured = repo.find_remote(REMOTE)?.fetch_refspecs()?;
+            let covered = (0..configured.len())
+                .filter_map(|i| configured.get(i).ok().flatten())
+                .any(|s| s == spec || s == every);
+            if !covered {
+                repo.remote_add_fetch(REMOTE, &spec)?;
+            }
             let mut created = repo.branch(branch, &remote, false)?;
             created.set_upstream(Some(&format!("{REMOTE}/{branch}")))?;
             remote

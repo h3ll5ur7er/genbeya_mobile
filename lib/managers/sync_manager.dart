@@ -106,6 +106,20 @@ class SyncManager {
     return result;
   }
 
+  /// Local branches besides [known] that track the remote and hold commits
+  /// it doesn't have yet: pull request replies on a source branch. Rescue
+  /// branches are left to their banner.
+  Future<List<String>> _reviewBranches(List<String> known) async {
+    final found = <String>[];
+    for (final tip in await objects.branchTips(max: 500)) {
+      if (tip.remote || known.contains(tip.name)) continue;
+      if (tip.name.startsWith('mobile/rescue/')) continue;
+      final state = await git.branchState(tip.name);
+      if (state.upstream != null && state.ahead > 0) found.add(tip.name);
+    }
+    return found;
+  }
+
   Future<SyncReport> _sync(RepositoryState state) async {
     final report = SyncReport()..recovered = await writer.recover();
     final remote = await access();
@@ -118,6 +132,16 @@ class SyncManager {
       if (content != null && content != checkedOut) content,
       ?checkedOut,
     ];
+    // Source branches the phone replied on, for pull requests whose file is
+    // there (D9): fetched, rebased in memory and pushed like the others.
+    final reviewing = await _reviewBranches(branches);
+    branches.addAll(reviewing);
+    Future<void> fetchAll() async {
+      await git.fetch([?content], remote);
+      if (reviewing.isNotEmpty) {
+        await git.fetchBranches(reviewing, null, remote);
+      }
+    }
 
     // Rescue branches a sync couldn't push (offline) go first.
     for (final rescue in await rescues?.all() ?? const <Rescue>[]) {
@@ -131,7 +155,7 @@ class SyncManager {
     }
 
     for (var attempt = 1; attempt <= 3; attempt++) {
-      await git.fetch([?content], remote);
+      await fetchAll();
       final rejected = <String>[];
       // Before anything moves: each branch's local commits, and the tasks
       // they made whose IDs were taken meanwhile, on every branch, so that
@@ -204,7 +228,7 @@ class SyncManager {
         return report;
       }
       // Someone pushed meanwhile, or the remote refuses: fetch and see.
-      await git.fetch([?content], remote);
+      await fetchAll();
       var moved = false;
       for (final branch in rejected) {
         if ((await git.branchState(branch)).behind > 0) moved = true;

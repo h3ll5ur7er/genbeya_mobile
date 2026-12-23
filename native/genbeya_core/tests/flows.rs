@@ -1477,3 +1477,39 @@ fn a_pull_requests_branch_is_fetched_into_a_shallow_clone_without_joining_every_
     assert_eq!(compared.files.len(), 1);
     drop(daemon);
 }
+
+#[test]
+fn a_branch_is_fetched_over_the_local_transport_too() {
+    let fixture = Fixture::new();
+    let seed = fixture.root.join("seed");
+    sh(&seed, &["switch", "-q", "main"]);
+    sh(&seed, &["switch", "-q", "-c", "topic"]);
+    fs::write(seed.join("docs/Log.md"), "# Log\n\ntopic\n").unwrap();
+    sh(&seed, &["commit", "-q", "-am", "Topic"]);
+    sh(&seed, &["push", "-q", "origin", "topic"]);
+    let phone = fixture.clone("phone");
+    git::fetch_branches(&phone, &["topic".to_string()], None, &none(), None, None).unwrap();
+    assert_eq!(sh(&phone, &["rev-parse", "refs/remotes/origin/topic"]), sh(&seed, &["rev-parse", "topic"]));
+}
+
+#[test]
+fn a_reply_onto_a_branch_fetched_to_read_makes_it_one_the_phone_syncs() {
+    let fixture = Fixture::new();
+    let seed = fixture.root.join("seed");
+    sh(&seed, &["switch", "-q", "main"]);
+    sh(&seed, &["switch", "-q", "-c", "review"]);
+    fs::write(seed.join("docs/Log.md"), "# Log\n\nreview\n").unwrap();
+    sh(&seed, &["commit", "-q", "-am", "Review"]);
+    sh(&seed, &["push", "-q", "origin", "review"]);
+    let phone = fixture.clone("phone");
+    sh(&phone, &["config", "--replace-all", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main"]);
+    git::fetch_branches(&phone, &["review".to_string()], None, &none(), None, None).unwrap();
+    let change = git::FileChange { path: "pulls/PR-1.md".into(), content: Some(b"reply\n".to_vec()) };
+    git::commit_onto_branch(&phone, "review", &[change], "Update PR-1: x", &me("Alice")).unwrap();
+    let specs = sh(&phone, &["config", "--get-all", "remote.origin.fetch"]);
+    assert!(specs.contains("+refs/heads/review:refs/remotes/origin/review"), "{specs}");
+    let status = git::branch_status(&phone, "review").unwrap();
+    assert_eq!(status.upstream.as_deref(), Some("origin/review"));
+    assert_eq!((status.ahead, status.behind), (1, 0));
+    assert_eq!(sh(&phone, &["rev-parse", "--abbrev-ref", "HEAD"]), "main");
+}
