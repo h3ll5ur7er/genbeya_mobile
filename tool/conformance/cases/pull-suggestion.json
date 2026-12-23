@@ -1,0 +1,32 @@
+{
+  "id": "pull-suggestion",
+  "kind": "pull.suggestion",
+  "input": {
+    "pairs": [
+      [
+        "a\nb",
+        "a\nB"
+      ],
+      [
+        "one\n",
+        "two\n"
+      ],
+      [
+        "",
+        "new"
+      ],
+      [
+        "x",
+        ""
+      ],
+      [
+        "  indented\n\n",
+        "  indented\n\n"
+      ],
+      [
+        "a\r\nb",
+        "a\r\nc"
+      ]
+    ]
+  }
+}

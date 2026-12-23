@@ -764,3 +764,14 @@ List<PullGate> gatesOf({
             ),
   ];
 }
+
+/// The lines of [before] removed and those of [after] added, as a
+/// suggestion's `diff` block holds them (desktop's `suggestionDiff`).
+String suggestionDiff(String before, String after) {
+  List<String> lines(String text) =>
+      text.replaceFirst(RegExp(r'\n$'), '').split('\n');
+  return [
+    for (final line in lines(before)) '-$line',
+    for (final line in lines(after)) '+$line',
+  ].join('\n');
+}

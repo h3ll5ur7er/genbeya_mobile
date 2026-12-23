@@ -13,7 +13,9 @@ import '../../managers/repository_session.dart';
 import '../kit/kit_view.dart';
 import '../repository/links.dart';
 import '../repository/task_view_screen.dart';
+import '../../managers/pull_writer.dart';
 import '../repository/work_provider.dart';
+import '../tasks/task_editing.dart';
 import 'pull_file_screen.dart';
 
 String _short(String? commit) => commit == null
@@ -41,7 +43,18 @@ class PullScreen extends ConsumerStatefulWidget {
 }
 
 class _PullScreenState extends ConsumerState<PullScreen> {
-  late Future<PullView> _view = widget.pulls.view(widget.pull);
+  /// The pull request as last saved or read.
+  late PullRequest _pull = widget.pull;
+  late Future<PullView> _view = widget.pulls.view(_pull);
+
+  /// The reply being written, and where it goes: the topic or code range
+  /// on that line of the body, or the discussion (null).
+  final _draft = TextEditingController();
+  int? _replyTo;
+  String? _replyToTitle;
+  var _saving = false;
+
+  bool get _writable => widget.session.record != null;
   Future<Map<int, String?>>? _committers;
   late final KitHost _host;
   double _height = 120;
@@ -50,27 +63,102 @@ class _PullScreenState extends ConsumerState<PullScreen> {
   @override
   void initState() {
     super.initState();
-    _host =
-        KitHost(
-            files: widget.session.kitFiles(),
-            onHeight: (height) {
-              if (mounted) setState(() => _height = height.clamp(60, 50000));
-            },
-            onFollow: (link) => followLink(context, widget.session, link),
-          )
-          ..updateContext(widget.session.kitContext())
-          // Ticking its to-dos is a write to the pull request, which comes
-          // with the review actions ([[GM-21]]).
-          ..show(
-            KitMarkdown(
-              area: 'pulls',
-              path: widget.pull.path,
-              source: widget.pull.body,
-              hash: widget.pull.hash,
-              checkboxes: false,
-            ),
-          );
+    _host = KitHost(
+      files: widget.session.kitFiles(),
+      onHeight: (height) {
+        if (mounted) setState(() => _height = height.clamp(60, 50000));
+      },
+      onFollow: (link) => followLink(context, widget.session, link),
+      onToggle: (_, offset) async {
+        final ticked = await _write((w) => w.toggle(_pull, offset));
+        if (ticked == null && mounted) _showBody();
+      },
+    )..updateContext(widget.session.kitContext());
+    _showBody();
   }
+
+  void _showBody() => _host.show(
+    KitMarkdown(
+      area: 'pulls',
+      path: _pull.path,
+      source: _pull.body,
+      hash: _pull.hash,
+      checkboxes: _writable,
+    ),
+  );
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    super.dispose();
+  }
+
+  /// Runs a review action and shows the pull request as saved. Where
+  /// pull requests live in the checkout, the first one asks where commits
+  /// go, as other edits do; onto a source branch there is nothing to ask.
+  Future<PullRequest?> _write(
+    Future<PullRequest?> Function(PullWriter writer) action,
+  ) async {
+    final record = widget.session.record;
+    if (record == null || _saving) return null;
+    setState(() => _saving = true);
+    final scope = EditScope(context);
+    Future<PullRequest?> run() async =>
+        action(await scope.container.read(pullWriterProvider(record).future));
+    final saved = _pull.branch == null
+        ? await changeContent(scope, record, widget.session, 'pulls', run)
+        : await changeOnBranch(scope, run);
+    if (!mounted) return saved;
+    setState(() {
+      _saving = false;
+      if (saved != null) {
+        _pull = saved;
+        _draft.clear();
+        _replyTo = null;
+        _replyToTitle = null;
+      }
+    });
+    if (saved != null) {
+      _showBody();
+      _reload();
+    }
+    return saved;
+  }
+
+  Future<void> _send() async {
+    final text = _draft.text.trim();
+    if (text.isEmpty) return;
+    await _write((w) => w.addReply(_pull, text, line: _replyTo));
+  }
+
+  Future<void> _verdict(String kind, PullView view) async {
+    await _write(
+      (w) => w.addVerdict(
+        _pull,
+        kind,
+        text: _draft.text.trim(),
+        commit: view.comparison.head,
+      ),
+    );
+  }
+
+  Future<void> _state(String action, PullView view) async {
+    switch (action) {
+      case 'close':
+        await _write((w) => w.setStatus(_pull, 'closed'));
+      case 'reopen':
+        await _write((w) => w.setStatus(_pull, 'open'));
+      case 'merged':
+        await _write((w) => w.markMerged(_pull, view.comparison.target!));
+    }
+  }
+
+  /// Whether the target has every commit of the source: then the merge was
+  /// made, and it can be marked so (D10).
+  static bool _mergedElsewhere(PullView view) =>
+      view.comparison.head != null &&
+      view.comparison.target != null &&
+      view.comparison.ahead == 0;
 
   @override
   void didChangeDependencies() {
@@ -79,7 +167,7 @@ class _PullScreenState extends ConsumerState<PullScreen> {
   }
 
   void _reload() => setState(() {
-    _view = widget.pulls.view(widget.pull);
+    _view = widget.pulls.view(_pull);
     _committers = null;
   });
 
@@ -142,12 +230,48 @@ class _PullScreenState extends ConsumerState<PullScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pull = widget.pull;
+    final pull = _pull;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: Text(pull.id),
+          actions: [
+            if (_writable)
+              FutureBuilder(
+                future: _view,
+                builder: (context, snapshot) {
+                  final view = snapshot.data;
+                  if (view == null) return const SizedBox.shrink();
+                  return PopupMenuButton<String>(
+                    tooltip: 'More',
+                    onSelected: (action) => _state(action, view),
+                    itemBuilder: (_) => [
+                      if (_pull.status == 'open' || _pull.status == 'draft')
+                        const PopupMenuItem(
+                          value: 'close',
+                          child: Text('Close'),
+                        ),
+                      if (_pull.status == 'closed')
+                        const PopupMenuItem(
+                          value: 'reopen',
+                          child: Text('Reopen'),
+                        ),
+                      if (_pull.status != 'merged')
+                        PopupMenuItem(
+                          value: 'merged',
+                          enabled: _mergedElsewhere(view),
+                          child: Text(
+                            _mergedElsewhere(view)
+                                ? 'Mark merged'
+                                : 'Mark merged (once ${_pull.target} has every commit)',
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+          ],
           bottom: TabBar(
             tabs: [
               const Tab(text: 'Conversation'),
@@ -175,8 +299,18 @@ class _PullScreenState extends ConsumerState<PullScreen> {
                   : const Center(child: CircularProgressIndicator());
             }
             _committers ??= widget.pulls.committers(view);
-            return TabBarView(
-              children: [_conversation(context, view), _files(context, view)],
+            return Column(
+              children: [
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _conversation(context, view),
+                      _files(context, view),
+                    ],
+                  ),
+                ),
+                if (_writable) _composer(context, view),
+              ],
             );
           },
         ),
@@ -193,6 +327,7 @@ class _PullScreenState extends ConsumerState<PullScreen> {
       child: Text(text, style: theme.textTheme.titleMedium),
     );
     return ListView(
+      key: const ValueKey('conversation'),
       padding: const EdgeInsets.only(bottom: 32),
       children: [
         Padding(
@@ -210,7 +345,8 @@ class _PullScreenState extends ConsumerState<PullScreen> {
               '${pull.author.isEmpty ? 'Someone' : pull.author} wants to merge ${pull.source} into ${pull.target}',
               if (c.head != null && c.target != null)
                 '${c.ahead} ahead, ${c.behind} behind',
-              if (pull.branch != null) 'read from ${pull.branch}, read-only',
+              if (pull.branch != null)
+                'its file is on ${pull.branch}, where replies are committed',
             ].join(' · '),
           ),
         ),
@@ -299,6 +435,50 @@ class _PullScreenState extends ConsumerState<PullScreen> {
               ),
             ),
           ),
+        if (view.body.topics.isNotEmpty) heading('Review'),
+        for (final topic in view.body.topics) ...[
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.forum_outlined),
+            title: Text(topic.title),
+            subtitle: Text(
+              topic.outcome != null
+                  ? 'Outcome: ${topic.outcome}'
+                  : topic.replies.isEmpty
+                  ? 'No remarks on the topic as a whole'
+                  : '${topic.replies.last.author}: ${topic.replies.last.text}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: _writable ? _replyButton(topic.line, topic.title) : null,
+          ),
+          for (final location in topic.locations)
+            ListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.only(left: 56, right: 16),
+              title: Text(
+                location.lines == null
+                    ? location.path
+                    : '${location.path} · ${location.lines!.from == location.lines!.to ? 'line ${location.lines!.from}' : 'lines ${location.lines!.from}–${location.lines!.to}'}',
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+              ),
+              subtitle: location.replies.isEmpty
+                  ? (location.suggestion != null
+                        ? const Text('Suggests a change.')
+                        : null)
+                  : Text(
+                      '${location.replies.last.author}: ${location.replies.last.text}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+              trailing: _writable
+                  ? _replyButton(
+                      location.line,
+                      '${topic.title}, ${location.path}',
+                    )
+                  : null,
+            ),
+        ],
         if (view.body.unreadable.isNotEmpty) ...[
           heading('Lines that can\'t be read'),
           for (final line in view.body.unreadable)
@@ -368,6 +548,133 @@ class _PullScreenState extends ConsumerState<PullScreen> {
     );
   }
 
+  Future<bool> _commentOn(LineComment c) async {
+    final saved = await _write(
+      (w) => w.commentOn(
+        _pull,
+        path: c.path,
+        lines: c.lines,
+        revision: c.revision,
+        title: c.title,
+        topic: c.topic,
+        comment: c.comment,
+        suggestion: c.suggestion,
+        todo: c.todo.isEmpty ? null : c.todo,
+      ),
+    );
+    return saved != null;
+  }
+
+  Widget _replyButton(int line, String title) => IconButton(
+    tooltip: 'Reply in $title',
+    icon: const Icon(Icons.reply),
+    onPressed: () => setState(() {
+      _replyTo = line;
+      _replyToTitle = title;
+    }),
+  );
+
+  /// The reply box above the keyboard: a reply where it was asked for, or a
+  /// verdict with the text typed so far. The button names the branch the
+  /// commit goes onto when that isn't where pull requests live.
+  Widget _composer(BuildContext context, PullView view) {
+    final theme = Theme.of(context);
+    final onBranch = _pull.branch;
+    final head = view.comparison.head;
+    return Material(
+      elevation: 3,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_replyToTitle != null)
+                InputChip(
+                  label: Text(
+                    'In $_replyToTitle',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onDeleted: () => setState(() {
+                    _replyTo = null;
+                    _replyToTitle = null;
+                  }),
+                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _draft,
+                      minLines: 1,
+                      maxLines: 5,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        hintText: onBranch == null
+                            ? 'Reply'
+                            : 'Reply on $onBranch',
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                  if (_saving)
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  else ...[
+                    PopupMenuButton<String>(
+                      tooltip: 'Verdict',
+                      icon: const Icon(Icons.how_to_vote_outlined),
+                      onSelected: (kind) => _verdict(kind, view),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'approved',
+                          enabled: head != null,
+                          child: Text(
+                            head == null
+                                ? 'Approve (fetch the branches first)'
+                                : 'Approve at ${_short(head)}',
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'requested changes',
+                          enabled: head != null,
+                          child: Text(
+                            head == null
+                                ? 'Request changes (fetch the branches first)'
+                                : 'Request changes at ${_short(head)}',
+                          ),
+                        ),
+                        const PopupMenuItem(
+                          value: 'withdrew approval',
+                          child: Text('Withdraw approval'),
+                        ),
+                        const PopupMenuItem(
+                          value: 'requested review',
+                          child: Text('Request review'),
+                        ),
+                      ],
+                    ),
+                    IconButton(
+                      tooltip: onBranch == null ? 'Send' : 'Send on $onBranch',
+                      icon: Icon(Icons.send, color: theme.colorScheme.primary),
+                      onPressed: _send,
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _files(BuildContext context, PullView view) {
     final c = view.comparison;
     if (c.head == null || c.target == null || c.base == null) {
@@ -419,8 +726,12 @@ class _PullScreenState extends ConsumerState<PullScreen> {
                   ),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) =>
-                    PullFileScreen(pulls: widget.pulls, view: view, file: file),
+                builder: (_) => PullFileScreen(
+                  pulls: widget.pulls,
+                  view: view,
+                  file: file,
+                  onComment: _writable ? _commentOn : null,
+                ),
               ),
             ),
           ),

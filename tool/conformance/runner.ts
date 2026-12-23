@@ -26,6 +26,8 @@ import { fileFragment, parseFileFragment } from "genbeya/src/utilities/reference
 import { PullEngine } from "genbeya/src/engines/pull-engine";
 import * as pulls from "genbeya/src/utilities/pull-requests";
 import { lineAuthors } from "genbeya/src/engines/line-origins";
+// Imports Angular, which generate.mjs stubs: only this plain function is used.
+import { suggestionDiff } from "genbeya/src/client/app/features/pulls/comment-dialog";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,7 +35,7 @@ import { join } from "node:path";
 
 export interface Case {
   readonly id: string;
-  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative" | "file.fragment" | "pull.parse" | "pull.edit" | "pull.write" | "pull.approvals" | "pull.misc" | "lines.authors";
+  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative" | "file.fragment" | "pull.parse" | "pull.edit" | "pull.write" | "pull.approvals" | "pull.misc" | "lines.authors" | "pull.suggestion";
   readonly input: Record<string, any>;
 }
 
@@ -179,6 +181,9 @@ function run(c: Case): unknown {
       return { output: [...i.strings].sort((a: string, b: string) => a.localeCompare(b)) };
     case "file.tree":
       return { output: buildFileTree(i.files) };
+    case "pull.suggestion":
+      // The diff block of a suggestion: the selected lines removed, the edited ones added.
+      return { output: i.pairs.map(([before, after]: [string, string]) => suggestionDiff(before, after)) };
     case "lines.authors":
       // Who added each line, from the file's history (newest first).
       return { output: lineAuthors(i.revisions, i.lines) };

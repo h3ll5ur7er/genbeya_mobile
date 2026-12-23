@@ -1,0 +1,11 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": [
+    "-a\n-b\n+a\n+B",
+    "-one\n+two",
+    "-\n+new",
+    "-x\n+",
+    "-  indented\n-\n+  indented\n+",
+    "-a\r\n-b\n+a\r\n+c"
+  ]
+}

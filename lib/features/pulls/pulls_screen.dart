@@ -9,6 +9,8 @@ import '../../managers/repository_session.dart';
 import '../repositories/providers.dart';
 import '../repository/changes_screen.dart';
 import '../repository/work_provider.dart';
+import '../../contracts/model.dart';
+import 'new_pull_screen.dart';
 import 'pull_screen.dart';
 
 /// The pulls manager of a session: with fetching when it is a clone's.
@@ -89,8 +91,55 @@ class _PullsScreenState extends ConsumerState<PullsScreen> {
     }
   }
 
+  Future<void> _new() async {
+    final loaded = await _items;
+    final (pulls, items) = loaded;
+    final tips = await widget.session.git.branchTips(max: 500);
+    final names =
+        <String>{
+              for (final t in tips)
+                if (t.remote)
+                  t.name.substring(t.name.indexOf('/') + 1)
+                else
+                  t.name,
+            }
+            .where((n) => n != 'HEAD' && !n.startsWith('mobile/rescue/'))
+            .toList()
+          ..sort();
+    if (!mounted) return;
+    final opened = await Navigator.of(context).push<PullRequest>(
+      MaterialPageRoute(
+        builder: (_) => NewPullScreen(
+          session: widget.session,
+          branches: names,
+          existing: [for (final i in items) i.pull],
+        ),
+      ),
+    );
+    if (opened == null || !mounted) return;
+    // A block: setState must not return the Future.
+    setState(() {
+      _items = _load();
+    });
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            PullScreen(session: widget.session, pulls: pulls, pull: opened),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
+    floatingActionButton: widget.record == null
+        ? null
+        : FloatingActionButton(
+            // The Tasks and Code tabs, kept alive beside this one, have buttons too.
+            heroTag: 'new-pull',
+            tooltip: 'New pull request',
+            onPressed: _new,
+            child: const Icon(Icons.add),
+          ),
     appBar: AppBar(
       title: const Text('Pull requests'),
       actions: [

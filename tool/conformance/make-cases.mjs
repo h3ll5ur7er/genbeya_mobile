@@ -73,6 +73,11 @@ for (const set of readdirSync(join(here, "fixtures/pages")).sort()) {
     }
   }
 }
+// Suggestions on lines: what a diff block holds.
+add("pull-suggestion", "pull.suggestion", {
+  pairs: [["a\nb", "a\nB"], ["one\n", "two\n"], ["", "new"], ["x", ""], ["  indented\n\n", "  indented\n\n"], ["a\r\nb", "a\r\nc"]],
+});
+
 // Who added each line of a pull request file, from its history.
 add("lines-authors", "lines.authors", {
   revisions: [

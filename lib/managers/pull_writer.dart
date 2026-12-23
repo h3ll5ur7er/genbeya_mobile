@@ -14,6 +14,7 @@ import 'dart:convert';
 
 import '../contracts/model.dart';
 import '../engines/checkbox_engine.dart';
+import '../engines/content_layout.dart';
 import '../engines/pull_engine.dart';
 import '../engines/pull_requests.dart';
 import '../engines/task_comments.dart' show timestampOf;
@@ -248,7 +249,27 @@ class PullWriter {
     );
     final path = _engine.pathOf(settings.pullRoot, id);
     final content = _engine.serializeNew(id, valid, author());
-    await writer.write(state, {path: content}, 'Open $id: ${valid.title}');
+    final message = 'Open $id: ${valid.title}';
+    // In the checkout a pull request's file lives on its source branch, as
+    // desktop's does; on the content branch it goes there.
+    final inCheckout =
+        state.place.branch == null ||
+        state.place.areas['pulls'] != StorageMode.branch;
+    final checkedOut = (await writer.git.head()).branch;
+    if (inCheckout && valid.source != checkedOut) {
+      final tips = await session.git.branchTips(max: 500);
+      if (!tips.any((t) => t.remote && t.name == 'origin/${valid.source}')) {
+        throw PullException(
+          "${valid.source} isn't on the remote: a pull request's file goes onto its source branch, which it must have.",
+        );
+      }
+      await writer.writeOnto(valid.source, {path: content}, message);
+      await session.load();
+      return _engine
+          .parse(path, content, fileHash(content))
+          .onBranch(valid.source);
+    }
+    await writer.write(state, {path: content}, message);
     await session.load();
     return _engine.parse(path, content, fileHash(content));
   }

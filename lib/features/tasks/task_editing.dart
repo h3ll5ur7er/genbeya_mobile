@@ -7,7 +7,10 @@ import '../../engines/content_layout.dart';
 import '../../engines/task_engine.dart';
 import '../../access/storage/json_store.dart';
 import '../../managers/drafts.dart';
+import '../../engines/pull_engine.dart';
+import '../../engines/pull_requests.dart';
 import '../../managers/file_writer.dart';
+import '../../managers/pull_writer.dart';
 import '../../managers/recent_files.dart';
 import '../../managers/repository_session.dart';
 import '../../managers/page_writer.dart';
@@ -43,6 +46,16 @@ final draftsProvider = FutureProvider.family<Drafts, CloneRecord>((
 ) async {
   final manager = await ref.watch(repositoriesManagerProvider.future);
   return Drafts(JsonStore(manager.stateFile('drafts', record.id)));
+});
+
+/// A clone's pull request writer ([[GM-21]]).
+final pullWriterProvider = FutureProvider.family<PullWriter, CloneRecord>((
+  ref,
+  record,
+) async {
+  final session = await ref.watch(sessionProvider(record).future);
+  final work = await ref.watch(workProvider(record).future);
+  return PullWriter(session: session, writer: work.writer);
 });
 
 /// A clone's file writer, for the Code tab.
@@ -105,17 +118,29 @@ Future<T?> changeContent<T>(
   RepositorySession session,
   String area,
   Future<T?> Function() change,
+) => changeOnBranch(scope, () async {
+  if (!await askWhereCommitsGo(scope, record, session, area)) return null;
+  return change();
+});
+
+/// Runs a change whose commits go to a branch already named, such as a
+/// reply onto a pull request's source branch (D9): nothing to ask; its
+/// problems are shown in a snack bar. What it returned, or null.
+Future<T?> changeOnBranch<T>(
+  EditScope scope,
+  Future<T?> Function() change,
 ) async {
   try {
-    if (!await askWhereCommitsGo(scope, record, session, area)) {
-      return null;
-    }
     return await change();
   } on ChangedMeanwhileException catch (error) {
     scope.say(error.message);
   } on TaskException catch (error) {
     scope.say(error.message);
   } on FileException catch (error) {
+    scope.say(error.message);
+  } on PullException catch (error) {
+    scope.say(error.message);
+  } on PullBodyException catch (error) {
     scope.say(error.message);
   } on Object catch (error) {
     scope.say("Couldn't save: $error");
@@ -161,6 +186,7 @@ Future<bool> askWhereCommitsGo(
         '${switch (area) {
           'tasks' => 'Tasks in this repository live with the code',
           'wiki' => 'The wiki in this repository lives with the code',
+          'pulls' => 'Pull requests in this repository live with the code',
           _ => 'Files are part of the code',
         }}, so each edit is a commit. '
         'They can go to $branch, which everyone works on, or to a branch of your own '

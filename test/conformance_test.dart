@@ -400,6 +400,13 @@ Map<String, Object?> _run(String kind, Map<String, Object?> input) {
         return {
           'output': [for (final node in buildFileTree(files)) node.toJson()],
         };
+      case 'pull.suggestion':
+        return {
+          'output': [
+            for (final pair in (input['pairs']! as List).cast<List>())
+              suggestionDiff(pair[0] as String, pair[1] as String),
+          ],
+        };
       case 'lines.authors':
         return {
           'output': lineAuthors([
