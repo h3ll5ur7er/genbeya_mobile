@@ -3,7 +3,7 @@
     {
       "commit": "9dd6bb109ef40ec61bff89c4ce1fc3113eadf201",
       "author": "Desk",
-      "date": "2026-11-20T09:03:00+00:00",
+      "date": "2026-11-20T09:03:00Z",
       "subject": "Update DP-1: First",
       "tasks": [
         {
@@ -27,7 +27,7 @@
     {
       "commit": "c777f353bb9dcd17178b357275318469bae5aefc",
       "author": "Desk",
-      "date": "2026-11-20T09:01:00+00:00",
+      "date": "2026-11-20T09:01:00Z",
       "subject": "Move tasks to the content branch",
       "tasks": [
         {
@@ -69,7 +69,7 @@
   "baseline": {
     "revision": "8c3a7cb7020f607ebd24202a3329281849626cc0",
     "commit": "8c3a7cb7020f607ebd24202a3329281849626cc0",
-    "date": "2026-11-20T09:02:00+00:00",
+    "date": "2026-11-20T09:02:00Z",
     "tasks": [
       {
         "id": "DP-2",

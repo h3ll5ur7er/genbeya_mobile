@@ -30,7 +30,9 @@ pub struct FolderCommit {
     pub files: Vec<FolderFile>,
 }
 
-/// `git log`'s `%aI`: the time in its own offset, `2026-10-01T10:00:00+02:00`.
+/// `git log`'s `%aI`: the time in its own offset, `2026-10-01T10:00:00+02:00`,
+/// and `Z` for UTC, as Git writes it since 2.45 (older versions wrote
+/// `+00:00`).
 fn iso(time: git2::Time) -> String {
     let offset = time.offset_minutes() as i64;
     let local = time.seconds() + offset * 60;
@@ -48,14 +50,12 @@ fn iso(time: git2::Time) -> String {
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = if m <= 2 { y + 1 } else { y };
     let sign = if offset < 0 { '-' } else { '+' };
-    format!(
-        "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}{sign}{:02}:{:02}",
-        secs / 3600,
-        secs % 3600 / 60,
-        secs % 60,
-        offset.abs() / 60,
-        offset.abs() % 60
-    )
+    let zone = if offset == 0 {
+        "Z".to_string()
+    } else {
+        format!("{sign}{:02}:{:02}", offset.abs() / 60, offset.abs() % 60)
+    };
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}{zone}", secs / 3600, secs % 3600 / 60, secs % 60)
 }
 
 /// The author date of `revision`, as `%aI`; None when there is no such commit.

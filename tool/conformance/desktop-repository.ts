@@ -114,7 +114,10 @@ export async function desktopRepository(): Promise<{ fastExport: string; planHis
       date: files.commit ? (await content.attempt(["show", "-s", "--format=%aI", files.commit]))?.trim() || null : null,
       tasks: planVersions(files.files, engine, "tasks").flatMap((version) => (version.task ? [version.task] : [])),
     };
-    const planHistory = { commits, truncated: history.length === PLAN_HISTORY_LIMIT, baseline };
+    // Git before 2.45 writes UTC as +00:00, later versions as Z: the same
+    // answer whichever Git made it.
+    const utc = <T extends { date: string | null }>(item: T): T => ({ ...item, date: item.date?.replace(/\+00:00$/, "Z") ?? null });
+    const planHistory = { commits: commits.map(utc), truncated: history.length === PLAN_HISTORY_LIMIT, baseline: utc(baseline) };
     return { fastExport: git(remote, "fast-export", "--all", "--signed-tags=strip"), planHistory };
   } finally {
     for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];

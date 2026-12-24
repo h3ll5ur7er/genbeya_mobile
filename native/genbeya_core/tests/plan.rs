@@ -56,7 +56,14 @@ fn desktop(dir: &Path, folder: &str, limit: usize) -> Vec<(String, String, Strin
                 commits.push((h[1].clone(), h[2].clone(), h[3].clone(), h.get(4).cloned().unwrap_or_default(), std::mem::take(&mut files)));
             }
             files.clear();
-            header = Some(line.split('\0').map(str::to_string).collect());
+            let mut fields: Vec<String> = line.split('\0').map(str::to_string).collect();
+            // Git before 2.45 writes UTC as +00:00, later versions as Z.
+            if let Some(date) = fields.get_mut(3) {
+                if let Some(utc) = date.strip_suffix("+00:00") {
+                    *date = format!("{utc}Z");
+                }
+            }
+            header = Some(fields);
         } else if line.starts_with("diff --git ") {
             close_file(&mut file, &mut files);
             file = Some((None, false, vec![], false));
@@ -150,6 +157,7 @@ fn the_task_folders_history_is_desktops() {
     assert_eq!(mine.len(), theirs.len());
     // The limit counts commits that changed the folder.
     assert_eq!(ours(&dir, "tasks", 2), desktop(&dir, "tasks", 2));
-    assert_eq!(plan::commit_date(&dir, "HEAD~1").unwrap().as_deref(), Some(git(&dir, &["show", "-s", "--format=%aI", "HEAD~1"], None).trim()));
+    let utc = |date: String| date.trim().strip_suffix("+00:00").map_or(date.trim().to_string(), |d| format!("{d}Z"));
+    assert_eq!(plan::commit_date(&dir, "HEAD~1").unwrap(), Some(utc(git(&dir, &["show", "-s", "--format=%aI", "HEAD~1"], None))));
     assert_eq!(plan::commit_date(&dir, "nope").unwrap(), None);
 }
