@@ -11,6 +11,7 @@ import 'package:genbeya_mobile/access/storage/json_store.dart';
 import 'package:genbeya_mobile/engines/content_layout.dart';
 import 'package:genbeya_mobile/managers/content_writer.dart';
 import 'package:genbeya_mobile/managers/repository_model.dart';
+import 'package:genbeya_mobile/managers/repository_session.dart';
 import 'package:genbeya_mobile/managers/sync_manager.dart';
 import 'package:genbeya_mobile/src/rust/api/git.dart' as core;
 import 'package:genbeya_mobile/src/rust/frb_generated.dart';
@@ -225,4 +226,24 @@ void main() {
       'Desk',
     ]);
   }, skip: skip);
+
+  test(
+    "GM-18: the plan's history, and a baseline, are what desktop reads",
+    () async {
+      final session = RepositorySession(
+        NativeGitObjects(phone),
+        folderName: 'phone',
+      );
+      await session.load();
+      final desktop = jsonDecode(
+        File('tool/conformance/expected/desktop-plan-history.json')
+            .readAsStringSync(),
+      ) as Map<String, Object?>;
+      final baseline = (desktop['baseline']! as Map)['revision'] as String;
+      final ours = jsonDecode(jsonEncode(await session.planHistory(baseline)));
+      expect(ours, desktop);
+      expect((desktop['commits']! as List), isNotEmpty);
+    },
+    skip: skip,
+  );
 }

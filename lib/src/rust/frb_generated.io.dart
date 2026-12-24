@@ -14,6 +14,7 @@ import 'git.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
 
+import 'plan.dart';
 import 'pulls.dart';
 
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
@@ -111,6 +112,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileRevision dco_decode_file_revision(dynamic raw);
 
   @protected
+  FolderCommit dco_decode_folder_commit(dynamic raw);
+
+  @protected
+  FolderFile dco_decode_folder_file(dynamic raw);
+
+  @protected
   GrepFile dco_decode_grep_file(dynamic raw);
 
   @protected
@@ -166,6 +173,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<FileRevision> dco_decode_list_file_revision(dynamic raw);
+
+  @protected
+  List<FolderCommit> dco_decode_list_folder_commit(dynamic raw);
+
+  @protected
+  List<FolderFile> dco_decode_list_folder_file(dynamic raw);
 
   @protected
   List<GrepFile> dco_decode_list_grep_file(dynamic raw);
@@ -340,6 +353,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileRevision sse_decode_file_revision(SseDeserializer deserializer);
 
   @protected
+  FolderCommit sse_decode_folder_commit(SseDeserializer deserializer);
+
+  @protected
+  FolderFile sse_decode_folder_file(SseDeserializer deserializer);
+
+  @protected
   GrepFile sse_decode_grep_file(SseDeserializer deserializer);
 
   @protected
@@ -399,6 +418,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<FileRevision> sse_decode_list_file_revision(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<FolderCommit> sse_decode_list_folder_commit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<FolderFile> sse_decode_list_folder_file(SseDeserializer deserializer);
 
   @protected
   List<GrepFile> sse_decode_list_grep_file(SseDeserializer deserializer);
@@ -593,6 +620,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_file_revision(FileRevision self, SseSerializer serializer);
 
   @protected
+  void sse_encode_folder_commit(FolderCommit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_folder_file(FolderFile self, SseSerializer serializer);
+
+  @protected
   void sse_encode_grep_file(GrepFile self, SseSerializer serializer);
 
   @protected
@@ -667,6 +700,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_file_revision(
     List<FileRevision> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_folder_commit(
+    List<FolderCommit> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_folder_file(
+    List<FolderFile> self,
     SseSerializer serializer,
   );
 

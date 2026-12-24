@@ -1,0 +1,75 @@
+{
+  "id": "plan-tasks",
+  "kind": "plan.tasks",
+  "input": {
+    "files": [
+      {
+        "path": "tasks/PL-1.md",
+        "content": "---\nid: PL-1\ntitle: PL-1 title\nstatus: done\nestimate: 2d\n---\n\nWork.\n\n## Time log\n\n- 2026-10-01 — Ada — 10h — Built it\n"
+      },
+      {
+        "path": "tasks/PL-2.md",
+        "content": "---\nid: PL-2\ntitle: PL-2 title\nstatus: in-progress\nestimate: 16h\nremaining: 4h\ndepends_on: [PL-1]\n---\n\nWork.\n\n## Time log\n\n- 2026-10-02 — Ada — 6h\n- 2026-10-03 – Sam – 0.5d – Review\n- not an entry\n- 2026-10-04 - Kim - 2x - bad hours\n"
+      },
+      {
+        "path": "tasks/PL-3.md",
+        "content": "---\nid: PL-3\ntitle: PL-3 title\nstatus: todo\nestimate: 1d\ndepends_on: PL-2, pl-4\nmilestone: MVP\ndue: 2026-12-20\n---\n"
+      },
+      {
+        "path": "tasks/PL-4.md",
+        "content": "---\nid: PL-4\ntitle: PL-4 title\nstatus: todo\nduration: 3d\ndepends_on: PL-1 PL-9\n---\n"
+      },
+      {
+        "path": "tasks/PL-5.md",
+        "content": "---\nid: PL-5\ntitle: PL-5 title\nstatus: todo\nstart: 2026-11-02\ndue: 2026-11-04\ndepends_on: [PL-3, PL-4]\nmilestone: mvp\n---\n"
+      },
+      {
+        "path": "tasks/PL-6.md",
+        "content": "---\nid: PL-6\ntitle: PL-6 title\nstatus: todo\ndepends_on: [PL-6]\n---\n"
+      },
+      {
+        "path": "tasks/PL-7.md",
+        "content": "---\nid: PL-7\ntitle: PL-7 title\nstatus: todo\ndepends_on: [PL-8]\nestimate: 4h\n---\n"
+      },
+      {
+        "path": "tasks/PL-8.md",
+        "content": "---\nid: PL-8\ntitle: PL-8 title\nstatus: todo\ndepends_on: [PL-7]\n---\n"
+      },
+      {
+        "path": "tasks/PL-9.md",
+        "content": "---\nid: PL-9\ntitle: PL-9 title\nstatus: review\nremaining: 12\nstart: 2026-02-30\ndue: 2026-03-02\n---\n"
+      },
+      {
+        "path": "tasks/PL-10.md",
+        "content": "---\nid: PL-10\ntitle: PL-10 title\nstatus: todo\nestimate: lots\nremaining: 1.25d\n---\n\n```\n## Time log\n- 2026-01-01 — X — 1h\n```\n"
+      }
+    ],
+    "statuses": [
+      "backlog",
+      "todo",
+      "in-progress",
+      "review",
+      "done"
+    ],
+    "taskRoot": "tasks",
+    "calendar": {
+      "workdays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "holidays": [
+        "2026-12-25"
+      ],
+      "milestones": [
+        {
+          "name": "MVP",
+          "due": "2026-12-15"
+        }
+      ]
+    },
+    "today": "2026-12-23"
+  }
+}

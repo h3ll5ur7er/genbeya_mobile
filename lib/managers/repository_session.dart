@@ -20,10 +20,17 @@ import '../engines/search_engine.dart';
 import '../engines/task_activity.dart';
 import '../engines/task_engine.dart';
 import '../engines/wiki_engine.dart';
+import '../engines/planning.dart';
+import '../engines/references.dart' show isRevision;
+import '../engines/repository_path.dart' show within;
 import 'parse_cache.dart';
 import 'repository_model.dart';
 import 'search.dart';
 import 'task_views.dart';
+
+/// History reaches back this many commits that changed tasks
+/// (desktop's `PLAN_HISTORY_LIMIT`).
+const planHistoryLimit = 300;
 
 class RepositorySession {
   RepositorySession(
@@ -150,13 +157,18 @@ class RepositorySession {
             'status': task.status,
           },
       ],
-      // Plan macros wait for the planning port ([[GM-18]]).
-      'plan': const <Object>[],
+      // What the plan macros draw from ([[GM-18]]).
+      'plan': [for (final task in planTasks(state.tasks)) task.toJson()],
       'files': [for (final file in state.codeFiles) file.path],
       'people': [for (final person in state.people) person.toJson()],
       'settings': {
         'wikiRoot': settings.wikiRoot,
         'statuses': settings.statuses,
+        'calendar': {
+          'workdays': settings.workdays,
+          'holidays': settings.holidays,
+          'milestones': [for (final m in settings.milestones) m.toJson()],
+        },
       },
       'author': author,
     };
@@ -204,6 +216,93 @@ class RepositorySession {
   }
 
   final _taskEngine = TaskEngine();
+
+  /// The committed history of the tasks, for `[BURNDOWN]` and `[BASELINE]`
+  /// ([[GM-18]], desktop's `content.planHistory`): at most
+  /// [planHistoryLimit] commits that changed the task folder, each with
+  /// the tasks it changed as plans see them, and the tasks at [baseline]
+  /// when one is asked for. A shallow clone's history ends where it does.
+  Future<Map<String, Object?>> planHistory(String? baseline) async {
+    final settings = _state.settings;
+    final root = settings.taskRoot;
+    final asked = baseline == null || baseline.isEmpty ? null : baseline;
+    if (asked != null && !isRevision(asked)) {
+      throw KitReadException('Invalid revision.');
+    }
+    List<Map<String, Object?>> versions(
+      List<({String path, String? content})> files,
+    ) => [
+      for (final file in files)
+        if (isTaskFile(file.path, root))
+          {
+            'path': file.path,
+            'task': () {
+              final content = file.content;
+              if (content == null) return null;
+              try {
+                return planTasks([
+                  _taskEngine.parse(file.path, content, '', root),
+                ]).single.toJson();
+              } on Object {
+                return null;
+              }
+            }(),
+          },
+    ];
+    final history = await git.folderHistory(
+      _state.place.commitOf('tasks'),
+      root,
+      planHistoryLimit,
+    );
+    final commits = [
+      for (final c in history)
+        if (versions(c.files) case final tasks when tasks.isNotEmpty)
+          {
+            'commit': c.hash,
+            'author': c.author,
+            'date': c.date,
+            'subject': c.subject,
+            'tasks': tasks,
+          },
+    ];
+    Map<String, Object?>? base;
+    if (asked != null) {
+      final commit = await git.resolveCommit(asked);
+      final tasks = <Object?>[];
+      if (commit != null) {
+        final files = [
+          for (final f in await git.listFiles(commit))
+            if (within(f.path, root) &&
+                f.path.toLowerCase().endsWith('.md') &&
+                f.size <= 256 * 1024 &&
+                !f.link)
+              f,
+        ];
+        final bytes = await git.readBlobs([
+          for (final f in files) f.blob,
+        ], 256 * 1024);
+        for (final version in versions([
+          for (final (i, f) in files.indexed)
+            if (bytes[i] case final b?)
+              (path: f.path, content: utf8.decode(b, allowMalformed: true)),
+        ])) {
+          if (version['task'] case final task?) tasks.add(task);
+        }
+      }
+      base = {
+        'revision': asked,
+        'commit': commit,
+        'date': commit == null ? null : await git.commitDate(commit),
+        'tasks': tasks,
+      };
+    }
+    return {
+      'commits': commits,
+      'truncated': history.length == planHistoryLimit,
+      'baseline': base,
+    };
+  }
+
   final _search = SearchEngine();
 
   /// Full-text search, as desktop's `searchContent`: each file where its
@@ -368,6 +467,6 @@ class _SessionFiles implements KitFiles {
   }
 
   @override
-  Future<String> planHistory(String? baseline) =>
-      Future.error(KitReadException('Burndowns come with planning (GM-18).'));
+  Future<String> planHistory(String? baseline) async =>
+      jsonEncode(await session.planHistory(baseline));
 }

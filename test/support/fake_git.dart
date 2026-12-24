@@ -33,6 +33,23 @@ class FakeGit implements GitObjects {
   Future<String> changeId(String base, String head, {String? exclude}) async =>
       changes['$base..$head'] ?? 'change-$base-$head';
 
+  /// Folder histories by folder, newest first.
+  final folderHistories = <String, List<FolderCommit>>{};
+
+  @override
+  Future<List<FolderCommit>> folderHistory(
+    String start,
+    String folder,
+    int limit,
+  ) async =>
+      (folderHistories[folder] ?? const <FolderCommit>[]).take(limit).toList();
+
+  /// Author dates by revision.
+  final dates = <String, String>{};
+
+  @override
+  Future<String?> commitDate(String revision) async => dates[revision];
+
   /// Branches this clone has, as the core would list them.
   final tips = <BranchTip>[];
 

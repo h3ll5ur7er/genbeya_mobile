@@ -1,0 +1,499 @@
+{
+  "genbeya": "6fed19403536ee55ce2174ec96618444ef201d58",
+  "output": {
+    "dependencies": {
+      "blocks": {
+        "PL-1": [
+          "PL-2",
+          "PL-4"
+        ],
+        "PL-2": [
+          "PL-3"
+        ],
+        "PL-3": [
+          "PL-5"
+        ],
+        "PL-4": [
+          "PL-3",
+          "PL-5"
+        ],
+        "PL-7": [
+          "PL-8"
+        ],
+        "PL-8": [
+          "PL-7"
+        ],
+        "PL-9": [
+          "PL-4"
+        ]
+      },
+      "problems": {
+        "PL-6": [
+          "depends on itself"
+        ],
+        "PL-7": [
+          "is part of a cycle: PL-7 → PL-8 → PL-7"
+        ],
+        "PL-8": [
+          "is part of a cycle: PL-7 → PL-8 → PL-7"
+        ]
+      },
+      "states": {
+        "PL-2": "ready",
+        "PL-3": "blocked",
+        "PL-4": "blocked",
+        "PL-5": "blocked",
+        "PL-7": "blocked",
+        "PL-8": "blocked"
+      },
+      "waitsFor": {
+        "PL-2": [
+          "PL-1"
+        ],
+        "PL-3": [
+          "PL-2",
+          "PL-4"
+        ],
+        "PL-4": [
+          "PL-1",
+          "PL-9"
+        ],
+        "PL-5": [
+          "PL-3",
+          "PL-4"
+        ],
+        "PL-7": [
+          "PL-8"
+        ],
+        "PL-8": [
+          "PL-7"
+        ]
+      }
+    },
+    "durations": [
+      {
+        "days": 2,
+        "from": "effort"
+      },
+      {
+        "days": 0.5,
+        "from": "effort"
+      },
+      {
+        "days": 1,
+        "from": "effort"
+      },
+      {
+        "days": 3,
+        "from": "duration"
+      },
+      {
+        "days": 3,
+        "from": "dates"
+      },
+      null,
+      {
+        "days": 0.5,
+        "from": "effort"
+      },
+      null,
+      {
+        "days": 1,
+        "from": "dates"
+      },
+      {
+        "days": 1.25,
+        "from": "effort"
+      }
+    ],
+    "effort": [
+      {
+        "estimate": 16,
+        "forecast": 10,
+        "logged": 10,
+        "remaining": 0,
+        "variance": -6
+      },
+      {
+        "estimate": 16,
+        "forecast": 14,
+        "logged": 10,
+        "remaining": 4,
+        "variance": -2
+      },
+      {
+        "estimate": 8,
+        "forecast": null,
+        "logged": 0,
+        "remaining": null,
+        "variance": null
+      },
+      {
+        "estimate": null,
+        "forecast": null,
+        "logged": 0,
+        "remaining": null,
+        "variance": null
+      },
+      {
+        "estimate": null,
+        "forecast": null,
+        "logged": 0,
+        "remaining": null,
+        "variance": null
+      },
+      {
+        "estimate": null,
+        "forecast": null,
+        "logged": 0,
+        "remaining": null,
+        "variance": null
+      },
+      {
+        "estimate": 4,
+        "forecast": null,
+        "logged": 0,
+        "remaining": null,
+        "variance": null
+      },
+      {
+        "estimate": null,
+        "forecast": null,
+        "logged": 0,
+        "remaining": null,
+        "variance": null
+      },
+      {
+        "estimate": null,
+        "forecast": 12,
+        "logged": 0,
+        "remaining": 12,
+        "variance": null
+      },
+      {
+        "estimate": null,
+        "forecast": 10,
+        "logged": 0,
+        "remaining": 10,
+        "variance": null
+      }
+    ],
+    "finishes": [
+      "2026-12-23",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-24",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-05"
+    ],
+    "milestones": [
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        "MVP",
+        "is due after its milestone MVP (2026-12-15)"
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        "MVP",
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ]
+    ],
+    "plan": [
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "estimate": "2d"
+        },
+        "id": "PL-1",
+        "labels": [],
+        "logged": 10,
+        "path": "tasks/PL-1.md",
+        "status": "done",
+        "title": "PL-1 title",
+        "type": "",
+        "unreadable": 0
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "depends_on": [
+            "PL-1"
+          ],
+          "estimate": "16h",
+          "remaining": "4h"
+        },
+        "id": "PL-2",
+        "labels": [],
+        "logged": 10,
+        "path": "tasks/PL-2.md",
+        "status": "in-progress",
+        "title": "PL-2 title",
+        "type": "",
+        "unreadable": 2
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "depends_on": "PL-2, pl-4",
+          "due": "2026-12-20",
+          "estimate": "1d",
+          "milestone": "MVP"
+        },
+        "id": "PL-3",
+        "labels": [],
+        "logged": 0,
+        "path": "tasks/PL-3.md",
+        "status": "todo",
+        "title": "PL-3 title",
+        "type": "",
+        "unreadable": 0
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "depends_on": "PL-1 PL-9",
+          "duration": "3d"
+        },
+        "id": "PL-4",
+        "labels": [],
+        "logged": 0,
+        "path": "tasks/PL-4.md",
+        "status": "todo",
+        "title": "PL-4 title",
+        "type": "",
+        "unreadable": 0
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "depends_on": [
+            "PL-3",
+            "PL-4"
+          ],
+          "due": "2026-11-04",
+          "milestone": "mvp",
+          "start": "2026-11-02"
+        },
+        "id": "PL-5",
+        "labels": [],
+        "logged": 0,
+        "path": "tasks/PL-5.md",
+        "status": "todo",
+        "title": "PL-5 title",
+        "type": "",
+        "unreadable": 0
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "depends_on": [
+            "PL-6"
+          ]
+        },
+        "id": "PL-6",
+        "labels": [],
+        "logged": 0,
+        "path": "tasks/PL-6.md",
+        "status": "todo",
+        "title": "PL-6 title",
+        "type": "",
+        "unreadable": 0
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "depends_on": [
+            "PL-8"
+          ],
+          "estimate": "4h"
+        },
+        "id": "PL-7",
+        "labels": [],
+        "logged": 0,
+        "path": "tasks/PL-7.md",
+        "status": "todo",
+        "title": "PL-7 title",
+        "type": "",
+        "unreadable": 0
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "depends_on": [
+            "PL-7"
+          ]
+        },
+        "id": "PL-8",
+        "labels": [],
+        "logged": 0,
+        "path": "tasks/PL-8.md",
+        "status": "todo",
+        "title": "PL-8 title",
+        "type": "",
+        "unreadable": 0
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "due": "2026-03-02",
+          "remaining": 12,
+          "start": "2026-02-30"
+        },
+        "id": "PL-9",
+        "labels": [],
+        "logged": 0,
+        "path": "tasks/PL-9.md",
+        "status": "review",
+        "title": "PL-9 title",
+        "type": "",
+        "unreadable": 0
+      },
+      {
+        "assignee": "",
+        "epic": "",
+        "fields": {
+          "estimate": "lots",
+          "remaining": "1.25d"
+        },
+        "id": "PL-10",
+        "labels": [],
+        "logged": 0,
+        "path": "tasks/PL-10.md",
+        "status": "todo",
+        "title": "PL-10 title",
+        "type": "",
+        "unreadable": 0
+      }
+    ],
+    "schedule": {
+      "cyclic": [
+        "PL-7",
+        "PL-8"
+      ],
+      "length": 8,
+      "tasks": [
+        {
+          "critical": false,
+          "duration": 0.5,
+          "earlyFinish": 0.5,
+          "earlyStart": 0,
+          "float": 3.5,
+          "freeFloat": 3.5,
+          "id": "PL-2",
+          "lateFinish": 4,
+          "lateStart": 3.5
+        },
+        {
+          "critical": false,
+          "duration": 0,
+          "earlyFinish": 0,
+          "earlyStart": 0,
+          "float": 8,
+          "freeFloat": 8,
+          "id": "PL-6",
+          "lateFinish": 8,
+          "lateStart": 8
+        },
+        {
+          "critical": true,
+          "duration": 1,
+          "earlyFinish": 1,
+          "earlyStart": 0,
+          "float": 0,
+          "freeFloat": 0,
+          "id": "PL-9",
+          "lateFinish": 1,
+          "lateStart": 0
+        },
+        {
+          "critical": false,
+          "duration": 1.25,
+          "earlyFinish": 1.25,
+          "earlyStart": 0,
+          "float": 6.75,
+          "freeFloat": 6.75,
+          "id": "PL-10",
+          "lateFinish": 8,
+          "lateStart": 6.75
+        },
+        {
+          "critical": true,
+          "duration": 3,
+          "earlyFinish": 4,
+          "earlyStart": 1,
+          "float": 0,
+          "freeFloat": 0,
+          "id": "PL-4",
+          "lateFinish": 4,
+          "lateStart": 1
+        },
+        {
+          "critical": true,
+          "duration": 1,
+          "earlyFinish": 5,
+          "earlyStart": 4,
+          "float": 0,
+          "freeFloat": 0,
+          "id": "PL-3",
+          "lateFinish": 5,
+          "lateStart": 4
+        },
+        {
+          "critical": true,
+          "duration": 3,
+          "earlyFinish": 8,
+          "earlyStart": 5,
+          "float": 0,
+          "freeFloat": 0,
+          "id": "PL-5",
+          "lateFinish": 8,
+          "lateStart": 5
+        }
+      ],
+      "undetermined": [
+        "PL-6",
+        "PL-8"
+      ]
+    }
+  }
+}

@@ -73,6 +73,52 @@ for (const set of readdirSync(join(here, "fixtures/pages")).sort()) {
     }
   }
 }
+// Planning: a project's tasks, time logs, and how numbers are written.
+{
+  const task = (id, status, fields = "", body = "") => ({ path: `tasks/${id}.md`, content: `---\nid: ${id}\ntitle: ${id} title\nstatus: ${status}\n${fields}---\n${body ? `\n${body}` : ""}` });
+  const log = (...lines) => `Work.\n\n## Time log\n\n${lines.join("\n")}\n`;
+  const files = [
+    task("PL-1", "done", "estimate: 2d\n", log("- 2026-10-01 — Ada — 10h — Built it")),
+    task("PL-2", "in-progress", "estimate: 16h\nremaining: 4h\ndepends_on: [PL-1]\n", log("- 2026-10-02 — Ada — 6h", "- 2026-10-03 – Sam – 0.5d – Review", "- not an entry", "- 2026-10-04 - Kim - 2x - bad hours")),
+    task("PL-3", "todo", "estimate: 1d\ndepends_on: PL-2, pl-4\nmilestone: MVP\ndue: 2026-12-20\n"),
+    task("PL-4", "todo", "duration: 3d\ndepends_on: PL-1 PL-9\n"),
+    task("PL-5", "todo", "start: 2026-11-02\ndue: 2026-11-04\ndepends_on: [PL-3, PL-4]\nmilestone: mvp\n"),
+    task("PL-6", "todo", "depends_on: [PL-6]\n"),
+    task("PL-7", "todo", "depends_on: [PL-8]\nestimate: 4h\n"),
+    task("PL-8", "todo", "depends_on: [PL-7]\n"),
+    task("PL-9", "review", "remaining: 12\nstart: 2026-02-30\ndue: 2026-03-02\n"),
+    task("PL-10", "todo", "estimate: lots\nremaining: 1.25d\n", "```\n## Time log\n- 2026-01-01 — X — 1h\n```\n"),
+  ];
+  const calendar = { workdays: ["mon", "tue", "wed", "thu", "fri"], holidays: ["2026-12-25"], milestones: [{ name: "MVP", due: "2026-12-15" }] };
+  const statuses = ["backlog", "todo", "in-progress", "review", "done"];
+  add("plan-tasks", "plan.tasks", { files, statuses, taskRoot: "tasks", calendar, today: "2026-12-23" });
+  add("plan-tasks-no-calendar", "plan.tasks", { files: files.slice(0, 5), statuses: ["todo", "doing", "done"], taskRoot: "tasks", calendar: { workdays: [], holidays: [], milestones: [] }, today: "2026-12-26" });
+  const entries = [
+    { date: "2026-12-23", author: " Ada  Lovelace ", hours: 1.5, note: "Fixed\nthe  login" },
+    { date: "2026-12-23", author: "Sam", hours: 2, note: "" },
+    { date: "2026-12-23", author: "Kim", hours: 0.333333, note: "  " },
+  ];
+  const bodies = {
+    none: "",
+    text: "Some description.\n",
+    "trailing-blank": "Text\n\n\n",
+    "log-empty": "Text\n\n## Time log\n\n## Notes\n\nMore\n",
+    "log-entries": log("- 2026-10-02 — Ada — 6h", "* 2026-10-03 — Sam — 1d — x"),
+    "log-then-section": "Text\n\n## Time log\n\n- 2026-10-02 — Ada — 6h\n\n## Comments\n\n### Sam — 2026-10-03 10:00\n\nHi\n",
+    crlf: "Text\r\n\r\n## Time log\r\n\r\n- 2026-10-02 — Ada — 6h\r\n",
+    fenced: "```\n## Time log\n```\n",
+    "level-three": "### Time log\n\n- 2026-10-02 — Ada — 6h\n",
+  };
+  for (const [name, body] of Object.entries(bodies)) add(`plan-timelog-${name}`, "plan.timelog", { body, entries });
+  add("plan-format", "plan.format", {
+    values: ["16h", "2d", "2.5D", " 3 ", "3 h", "1.5x", "-1h", "", null, 4, -2, 0, "0.333d", "12.125h"],
+    numbers: [0, 1, 2.5, -3.5, 0.1 + 0.2, 12.125, 1 / 3, 100, -0.004, 0.005],
+    days: [{ today: "2026-12-23", days: 0 }, { today: "2026-12-23", days: 1 }, { today: "2026-12-23", days: 2.5 }, { today: "2026-12-26", days: 0 }, { today: "2026-12-23", days: 10 }, { today: "2026-12-23", days: -3 }],
+    dates: ["2026-12-25", "2026-12-26", "2026-12-28", "2026-02-28"],
+    calendar: { workdays: ["mon", "tue", "wed", "thu", "fri"], holidays: ["2026-12-25"], milestones: [] },
+  });
+}
+
 // Suggestions on lines: what a diff block holds.
 add("pull-suggestion", "pull.suggestion", {
   pairs: [["a\nb", "a\nB"], ["one\n", "two\n"], ["", "new"], ["x", ""], ["  indented\n\n", "  indented\n\n"], ["a\r\nb", "a\r\nc"]],

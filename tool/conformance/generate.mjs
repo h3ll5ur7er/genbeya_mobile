@@ -83,5 +83,7 @@ for (const name of readdirSync(join(here, "cases")).filter((n) => n.endsWith(".j
   count++;
 }
 // A repository desktop laid out, as `git fast-export` writes it (desktop-repository.ts).
-writeFileSync(join(out, "desktop-repository.fi"), await desktopRepository());
+const desktop = await desktopRepository();
+writeFileSync(join(out, "desktop-repository.fi"), desktop.fastExport);
+writeFileSync(join(out, "desktop-plan-history.json"), JSON.stringify(desktop.planHistory, null, 2) + "\n");
 console.log(`${count} cases and a desktop-made repository from Genbeya ${ref.slice(0, 7)}`);

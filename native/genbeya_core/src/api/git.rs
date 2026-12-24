@@ -409,3 +409,19 @@ pub fn file_diff(
 pub fn branch_tips(dir: String, max: u32) -> Result<Vec<crate::pulls::BranchTip>, CoreError> {
     crate::pulls::branch_tips(Path::new(&dir), max as usize)
 }
+
+/// The commits from `start` back that changed files below `folder`, newest
+/// first, at most `limit`, merges left out: desktop's `folderHistory`.
+pub fn folder_history(
+    dir: String,
+    start: String,
+    folder: String,
+    limit: u32,
+) -> Result<Vec<crate::plan::FolderCommit>, CoreError> {
+    crate::plan::folder_history(Path::new(&dir), &start, &folder, limit as usize)
+}
+
+/// The author date of `revision` as `%aI`; None without such a commit.
+pub fn commit_date(dir: String, revision: String) -> Result<Option<String>, CoreError> {
+    crate::plan::commit_date(Path::new(&dir), &revision)
+}

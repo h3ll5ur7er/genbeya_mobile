@@ -24,6 +24,31 @@ class NativeGitObjects implements GitObjects {
       core.mergeBase(dir: dir, a: a, b: b);
 
   @override
+  Future<List<FolderCommit>> folderHistory(
+    String start,
+    String folder,
+    int limit,
+  ) async => [
+    for (final c in await core.folderHistory(
+      dir: dir,
+      start: start,
+      folder: folder,
+      limit: limit,
+    ))
+      (
+        hash: c.hash,
+        author: c.author,
+        date: c.date,
+        subject: c.subject,
+        files: [for (final f in c.files) (path: f.path, content: f.content)],
+      ),
+  ];
+
+  @override
+  Future<String?> commitDate(String revision) =>
+      core.commitDate(dir: dir, revision: revision);
+
+  @override
   Future<List<BranchTip>> branchTips({int max = 50}) async => [
     for (final tip in await core.branchTips(dir: dir, max: max))
       (name: tip.name, commit: tip.commit, remote: tip.remote),

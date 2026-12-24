@@ -1,0 +1,40 @@
+{
+  "id": "plan-tasks-no-calendar",
+  "kind": "plan.tasks",
+  "input": {
+    "files": [
+      {
+        "path": "tasks/PL-1.md",
+        "content": "---\nid: PL-1\ntitle: PL-1 title\nstatus: done\nestimate: 2d\n---\n\nWork.\n\n## Time log\n\n- 2026-10-01 — Ada — 10h — Built it\n"
+      },
+      {
+        "path": "tasks/PL-2.md",
+        "content": "---\nid: PL-2\ntitle: PL-2 title\nstatus: in-progress\nestimate: 16h\nremaining: 4h\ndepends_on: [PL-1]\n---\n\nWork.\n\n## Time log\n\n- 2026-10-02 — Ada — 6h\n- 2026-10-03 – Sam – 0.5d – Review\n- not an entry\n- 2026-10-04 - Kim - 2x - bad hours\n"
+      },
+      {
+        "path": "tasks/PL-3.md",
+        "content": "---\nid: PL-3\ntitle: PL-3 title\nstatus: todo\nestimate: 1d\ndepends_on: PL-2, pl-4\nmilestone: MVP\ndue: 2026-12-20\n---\n"
+      },
+      {
+        "path": "tasks/PL-4.md",
+        "content": "---\nid: PL-4\ntitle: PL-4 title\nstatus: todo\nduration: 3d\ndepends_on: PL-1 PL-9\n---\n"
+      },
+      {
+        "path": "tasks/PL-5.md",
+        "content": "---\nid: PL-5\ntitle: PL-5 title\nstatus: todo\nstart: 2026-11-02\ndue: 2026-11-04\ndepends_on: [PL-3, PL-4]\nmilestone: mvp\n---\n"
+      }
+    ],
+    "statuses": [
+      "todo",
+      "doing",
+      "done"
+    ],
+    "taskRoot": "tasks",
+    "calendar": {
+      "workdays": [],
+      "holidays": [],
+      "milestones": []
+    },
+    "today": "2026-12-26"
+  }
+}

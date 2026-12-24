@@ -13,7 +13,9 @@ import 'package:genbeya_mobile/engines/people_engine.dart';
 import 'package:genbeya_mobile/engines/remote_url.dart';
 import 'package:genbeya_mobile/engines/search_engine.dart';
 import 'package:genbeya_mobile/engines/line_origins.dart';
+import 'package:genbeya_mobile/engines/planning.dart';
 import 'package:genbeya_mobile/engines/pull_engine.dart';
+import 'package:genbeya_mobile/engines/time_log.dart';
 import 'package:genbeya_mobile/engines/pull_requests.dart';
 import 'package:genbeya_mobile/engines/references.dart';
 import 'package:genbeya_mobile/engines/repository_path.dart';
@@ -399,6 +401,138 @@ Map<String, Object?> _run(String kind, Map<String, Object?> input) {
         final files = (input['files']! as List).cast<String>();
         return {
           'output': [for (final node in buildFileTree(files)) node.toJson()],
+        };
+      case 'plan.tasks':
+        final root = input['taskRoot']! as String;
+        final statuses = (input['statuses']! as List).cast<String>();
+        final plan = planTasks([
+          for (final f
+              in (input['files']! as List).cast<Map<String, Object?>>())
+            _tasks.parse(
+              f['path']! as String,
+              f['content']! as String,
+              'hash',
+              root,
+            ),
+        ]);
+        final dependencies = dependenciesOf(plan, statuses);
+        final schedule = scheduleOf(plan, dependencies, statuses);
+        final calendar = _calendar(input['calendar']! as Map<String, Object?>);
+        return {
+          'output': _sorted({
+            'plan': [for (final t in plan) t.toJson()],
+            'effort': [
+              for (final t in plan)
+                if (effortOf(
+                      t.fields,
+                      t.logged,
+                      done: t.status == statuses.last,
+                    )
+                    case final e)
+                  {
+                    'estimate': e.estimate,
+                    'logged': e.logged,
+                    'remaining': e.remaining,
+                    'forecast': e.forecast,
+                    'variance': e.variance,
+                  },
+            ],
+            'durations': [
+              for (final t in plan)
+                if (durationOf(t.fields) case final d)
+                  d == null ? null : {'days': d.days, 'from': d.from},
+            ],
+            'dependencies': {
+              'waitsFor': dependencies.waitsFor,
+              'blocks': dependencies.blocks,
+              'problems': dependencies.problems,
+              'states': dependencies.states,
+            },
+            'schedule': {
+              'tasks': [
+                for (final t in schedule.tasks)
+                  {
+                    'id': t.id,
+                    'duration': t.duration,
+                    'earlyStart': t.earlyStart,
+                    'earlyFinish': t.earlyFinish,
+                    'lateStart': t.lateStart,
+                    'lateFinish': t.lateFinish,
+                    'float': t.float,
+                    'freeFloat': t.freeFloat,
+                    'critical': t.critical,
+                  },
+              ],
+              'length': schedule.length,
+              'undetermined': schedule.undetermined,
+              'cyclic': schedule.cyclic,
+            },
+            'finishes': [
+              for (final t in schedule.tasks)
+                workdayDate(input['today']! as String, t.earlyFinish, calendar),
+            ],
+            'milestones': [
+              for (final t in plan)
+                [
+                  milestoneDue(t.fields, calendar)?.name,
+                  milestoneProblem(t.fields, calendar),
+                ],
+            ],
+          }),
+        };
+      case 'plan.timelog':
+        final body = input['body']! as String;
+        final entries = [
+          for (final e
+              in (input['entries']! as List).cast<Map<String, Object?>>())
+            (
+              date: e['date']! as String,
+              author: e['author']! as String,
+              hours: e['hours']! as num,
+              note: e['note']! as String,
+            ),
+        ];
+        final log = timeLogOf(body);
+        return {
+          'output': _sorted({
+            'log': {
+              'entries': [
+                for (final e in log.entries)
+                  {
+                    'date': e.date,
+                    'author': e.author,
+                    'hours': e.hours,
+                    'note': e.note,
+                  },
+              ],
+              'unreadable': log.unreadable,
+              'total': log.total,
+            },
+            'added': [for (final e in entries) addTimeEntry(body, e)],
+            'lines': [for (final e in entries) timeEntryLine(e)],
+          }),
+        };
+      case 'plan.format':
+        final calendar = _calendar(input['calendar']! as Map<String, Object?>);
+        return {
+          'output': {
+            'effort': [
+              for (final v in input['values']! as List) parseEffort(v),
+            ],
+            'hours': [
+              for (final n in (input['numbers']! as List).cast<num>())
+                [formatEffort(n), formatVariance(n), formatDays(n)],
+            ],
+            'workdays': [
+              for (final d
+                  in (input['days']! as List).cast<Map<String, Object?>>())
+                workdayDate(d['today']! as String, d['days']! as num, calendar),
+            ],
+            'isWorkday': [
+              for (final d in (input['dates']! as List).cast<String>())
+                isWorkday(d, calendar),
+            ],
+          },
         };
       case 'pull.suggestion':
         return {
@@ -885,3 +1019,12 @@ NewLocation? _newLocation(Object? value) {
     todo: value['todo'] as String?,
   );
 }
+
+PlanCalendar _calendar(Map<String, Object?> c) => (
+  workdays: (c['workdays']! as List).cast<String>(),
+  holidays: (c['holidays']! as List).cast<String>(),
+  milestones: [
+    for (final m in (c['milestones']! as List).cast<Map<String, Object?>>())
+      Milestone(name: m['name']! as String, due: m['due']! as String),
+  ],
+);

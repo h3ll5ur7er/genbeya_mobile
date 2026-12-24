@@ -1,7 +1,9 @@
-/// A task's `## Time log` section. The split that activity uses, ported
-/// from `splitTimeLog` in Genbeya's `src/utilities/planning.ts`; reading and
-/// adding entries come with time tracking ([[GM-18]]).
+/// A task's `## Time log` section, ported from Genbeya's
+/// `src/utilities/planning.ts`: reading its entries, adding one
+/// ([[GM-18]]), and the split that activity and the merge use.
 library;
+
+import 'js.dart';
 
 final _timeLog = RegExp(r'^##\s+Time log\s*$', caseSensitive: false);
 final _sectionEnd = RegExp(r'^#{1,2}\s');
@@ -104,4 +106,89 @@ num? parseEffort(Object? value) {
   if (match == null) return null;
   return double.parse(match[1]!) *
       (match[2]?.toLowerCase() == 'd' ? hoursPerDay : 1);
+}
+
+/// Hours as written in effort fields and the time log: `12.5h`
+/// (`formatEffort`).
+String formatEffort(num hours) =>
+    '${jsNumber(double.parse(hours.toStringAsFixed(2)))}h';
+
+/// One line of a time log: who spent how much on what, when.
+typedef TimeEntry = ({String date, String author, num hours, String note});
+
+/// A time log: its entries, its list items that are no entry (as written),
+/// and the hours of all entries.
+typedef TimeLog = ({
+  List<TimeEntry> entries,
+  List<String> unreadable,
+  num total,
+});
+
+/// `- 2026-10-21 — Alex — 2h — Investigated the OAuth flow`; dashes of any
+/// width, spaced.
+final _entry = RegExp(
+  r'^\s*[-*+]\s+(\d{4}-\d{2}-\d{2})\s+[—–-]\s+(.+?)\s+[—–-]\s+(\d+(?:\.\d+)?\s*[hd]?)(?:\s+[—–-]\s+(.*?))?\s*$',
+  caseSensitive: false,
+);
+
+/// The time log of a task's description (`timeLogOf`).
+TimeLog timeLogOf(String body) {
+  final lines = body.split(RegExp(r'\r?\n'));
+  final entries = <TimeEntry>[];
+  final unreadable = <String>[];
+  for (final index in _section(lines)?.items ?? const <int>[]) {
+    final line = lines[index];
+    final match = _entry.firstMatch(line);
+    final hours = match == null ? null : parseEffort(match[3]);
+    if (match == null || hours == null) {
+      unreadable.add(line.trim());
+    } else {
+      entries.add((
+        date: match[1]!,
+        author: match[2]!,
+        hours: hours,
+        note: match[4] ?? '',
+      ));
+    }
+  }
+  return (
+    entries: entries,
+    unreadable: unreadable,
+    total: entries.fold<num>(0, (sum, entry) => sum + entry.hours),
+  );
+}
+
+String _oneLine(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+/// An entry as a line of the time log (`timeEntryLine`).
+String timeEntryLine(TimeEntry entry) {
+  final note = _oneLine(entry.note);
+  return '- ${entry.date} — ${_oneLine(entry.author)} — ${formatEffort(entry.hours)}${note.isNotEmpty ? ' — $note' : ''}';
+}
+
+/// The description with [entry] after the last entry of its time log,
+/// which is added at its end when it has none (`addTimeEntry`).
+String addTimeEntry(String body, TimeEntry entry) {
+  final newline = body.contains('\r\n') ? '\r\n' : '\n';
+  final lines = body.split(RegExp(r'\r?\n'));
+  final section = _section(lines);
+  if (section == null) {
+    final text = body.trimRight();
+    return '$text${text.isNotEmpty ? newline + newline : ''}## Time log$newline$newline${timeEntryLine(entry)}$newline';
+  }
+  final last = section.items.isEmpty ? null : section.items.last;
+  // The first entry goes below the heading, after a blank line.
+  final added = last == null
+      ? [
+          ...lines.sublist(0, section.start + 1),
+          '',
+          timeEntryLine(entry),
+          ...lines.sublist(section.start + 1),
+        ]
+      : [
+          ...lines.sublist(0, last + 1),
+          timeEntryLine(entry),
+          ...lines.sublist(last + 1),
+        ];
+  return added.join(newline);
 }

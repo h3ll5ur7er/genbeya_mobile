@@ -14,6 +14,9 @@ import { FileStore } from "genbeya/src/access/files/file-store";
 import { Git } from "genbeya/src/access/git/git";
 import { LocalHost } from "genbeya/src/access/hosts/local-host";
 import { nodeMachine } from "genbeya/src/platforms/node/node-machine";
+import { filesAt, folderHistory } from "genbeya/src/access/git/folder-history";
+import { TaskEngine } from "genbeya/src/engines/task-engine";
+import { PLAN_HISTORY_LIMIT, planVersions } from "genbeya/src/managers/plan-history";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -37,7 +40,7 @@ function at() {
   process.env.GIT_COMMITTER_DATE = date;
 }
 
-export async function desktopRepository(): Promise<string> {
+export async function desktopRepository(): Promise<{ fastExport: string; planHistory: unknown }> {
   const saved = { ...process.env };
   const tmp = mkdtempSync(join(tmpdir(), "desktop-layout-"));
   try {
@@ -88,7 +91,31 @@ export async function desktopRepository(): Promise<string> {
     at();
     await store.sync();
 
-    return git(remote, "fast-export", "--all", "--signed-tags=strip");
+    // The plan's history as desktop's content.planHistory reads it, with a
+    // baseline at the commit that moved the wiki (content-manager.ts,
+    // mirrored line for line: its workspace is the app's).
+    const { git: content } = await store.locate("tasks");
+    const engine = new TaskEngine();
+    const history = await folderHistory(content, "tasks", PLAN_HISTORY_LIMIT);
+    const commits = history
+      .map((commit) => ({
+        commit: commit.hash,
+        author: commit.author,
+        date: commit.date,
+        subject: commit.subject,
+        tasks: planVersions(commit.files, engine, "tasks"),
+      }))
+      .filter((commit) => commit.tasks.length);
+    const asked = git(remote, "rev-parse", "genbeya~2").trim();
+    const files = await filesAt(content, asked, "tasks");
+    const baseline = {
+      revision: asked,
+      commit: files.commit,
+      date: files.commit ? (await content.attempt(["show", "-s", "--format=%aI", files.commit]))?.trim() || null : null,
+      tasks: planVersions(files.files, engine, "tasks").flatMap((version) => (version.task ? [version.task] : [])),
+    };
+    const planHistory = { commits, truncated: history.length === PLAN_HISTORY_LIMIT, baseline };
+    return { fastExport: git(remote, "fast-export", "--all", "--signed-tags=strip"), planHistory };
   } finally {
     for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
     Object.assign(process.env, saved);

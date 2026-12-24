@@ -25,7 +25,7 @@ Before 0.2.1, the app built a kit of its own (`kit/src/`, protocol 1) from the s
 | `theme` | `mode`, `tokens` without `--` (required) | `theme`, `tokens` with `--` (optional) | the app sends Genbeya's |
 | `context` `wiki` | the nodes | `{wikiRoot, nodes}` | the app sends Genbeya's |
 | `context` `settings` | `{wikiRoot, statuses, calendar}` | `{statuses, hiddenColumns, types, fields}` | the app sends Genbeya's |
-| `context` `plan` | the plan's tasks | `{tasks, calendar}` or null | the app sends Genbeya's (an empty list until [[GM-18]]) |
+| `context` `plan` | the plan's tasks | `{tasks, calendar}` or null | the app sends Genbeya's: every task as planning sees it, and the calendar with `settings` ([[GM-18]]) |
 | `edit` `readOnly` | required | optional | the app always sent it |
 | Toolbar steps in the undo history | joined with typing less than half a second before | each its own step | asked of Genbeya ([[Kit additions#4-toolbar-steps-are-their-own-undo-steps]]) |
 | `editorState` after `save` | clean once sent | dirty until the host opens the saved version | the app keeps a failed save unsaved itself |

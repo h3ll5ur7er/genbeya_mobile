@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import '../git.dart';
+import '../plan.dart';
 import '../pulls.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -424,6 +425,24 @@ Future<FileDiff> fileDiff({
 /// The local and remote-tracking branches, newest first, at most `max`.
 Future<List<BranchTip>> branchTips({required String dir, required int max}) =>
     RustLib.instance.api.crateApiGitBranchTips(dir: dir, max: max);
+
+/// The commits from `start` back that changed files below `folder`, newest
+/// first, at most `limit`, merges left out: desktop's `folderHistory`.
+Future<List<FolderCommit>> folderHistory({
+  required String dir,
+  required String start,
+  required String folder,
+  required int limit,
+}) => RustLib.instance.api.crateApiGitFolderHistory(
+  dir: dir,
+  start: start,
+  folder: folder,
+  limit: limit,
+);
+
+/// The author date of `revision` as `%aI`; None without such a commit.
+Future<String?> commitDate({required String dir, required String revision}) =>
+    RustLib.instance.api.crateApiGitCommitDate(dir: dir, revision: revision);
 
 @freezed
 sealed class TransferEvent with _$TransferEvent {

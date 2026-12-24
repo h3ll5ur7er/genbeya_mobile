@@ -83,6 +83,16 @@ typedef PullComparison = ({
   bool? conflicts,
 });
 
+/// A commit that changed files below a folder: the files with their text
+/// after it, null where it deleted one (desktop's `FolderCommit`).
+typedef FolderCommit = ({
+  String hash,
+  String author,
+  String date,
+  String subject,
+  List<({String path, String? content})> files,
+});
+
 /// A line of a diff: ` `, `+` or `-`, with its numbers on either side.
 typedef DiffLine = ({String origin, int? oldLine, int? newLine, String text});
 
@@ -113,6 +123,19 @@ abstract interface class GitObjects {
 
   /// The commit `git merge-base` names for [a] and [b], or null.
   Future<String?> mergeBase(String a, String b);
+
+  /// The commits from [start] back that changed files below [folder],
+  /// newest first, at most [limit], merges left out (desktop's
+  /// `folderHistory`, for plans).
+  Future<List<FolderCommit>> folderHistory(
+    String start,
+    String folder,
+    int limit,
+  );
+
+  /// The author date of [revision], ISO 8601 with its offset; null when
+  /// there is no such commit.
+  Future<String?> commitDate(String revision);
 
   /// The local and remote-tracking branches, newest first, at most [max].
   Future<List<BranchTip>> branchTips({int max = 50});

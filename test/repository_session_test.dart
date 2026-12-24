@@ -79,8 +79,32 @@ void main() {
     expect(first['settings']!.value, {
       'wikiRoot': 'docs',
       'statuses': ['backlog', 'todo', 'in-progress', 'review', 'done'],
+      // The working calendar the plan macros count days with ([[GM-18]]).
+      'calendar': {
+        'workdays': ['mon', 'tue', 'wed', 'thu', 'fri'],
+        'holidays': <String>[],
+        'milestones': <Object>[],
+      },
     });
-    expect(first['plan']!.value, isEmpty);
+    // Every task as planning sees it, its time log added up.
+    final plan = (first['plan']!.value! as List).cast<Map<String, Object?>>();
+    expect(
+      [for (final t in plan) t['id']],
+      [for (final t in session.state!.tasks) t.id],
+    );
+    expect(plan.first.keys, [
+      'id',
+      'path',
+      'title',
+      'status',
+      'epic',
+      'assignee',
+      'labels',
+      'type',
+      'fields',
+      'logged',
+      'unreadable',
+    ]);
 
     git
       ..commit('content2', {
@@ -108,8 +132,14 @@ void main() {
         files.fileAt('src/app.dart', 'v9'),
         throwsA(isA<KitReadException>()),
       );
+      // The plan's history answers ([[GM-18]]); a baseline must be a revision.
+      expect(jsonDecode(await files.planHistory(null)), {
+        'commits': <Object>[],
+        'truncated': false,
+        'baseline': null,
+      });
       await expectLater(
-        files.planHistory(null),
+        files.planHistory('a..b'),
         throwsA(isA<KitReadException>()),
       );
     },

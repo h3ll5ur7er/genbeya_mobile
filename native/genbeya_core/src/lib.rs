@@ -3,4 +3,5 @@
 pub mod api;
 mod frb_generated;
 pub mod git;
+pub mod plan;
 pub mod pulls;

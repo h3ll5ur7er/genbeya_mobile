@@ -1,0 +1,27 @@
+{
+  "id": "plan-timelog-log-entries",
+  "kind": "plan.timelog",
+  "input": {
+    "body": "Work.\n\n## Time log\n\n- 2026-10-02 — Ada — 6h\n* 2026-10-03 — Sam — 1d — x\n",
+    "entries": [
+      {
+        "date": "2026-12-23",
+        "author": " Ada  Lovelace ",
+        "hours": 1.5,
+        "note": "Fixed\nthe  login"
+      },
+      {
+        "date": "2026-12-23",
+        "author": "Sam",
+        "hours": 2,
+        "note": ""
+      },
+      {
+        "date": "2026-12-23",
+        "author": "Kim",
+        "hours": 0.333333,
+        "note": "  "
+      }
+    ]
+  }
+}

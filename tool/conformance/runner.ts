@@ -26,6 +26,7 @@ import { fileFragment, parseFileFragment } from "genbeya/src/utilities/reference
 import { PullEngine } from "genbeya/src/engines/pull-engine";
 import * as pulls from "genbeya/src/utilities/pull-requests";
 import { lineAuthors } from "genbeya/src/engines/line-origins";
+import * as planning from "genbeya/src/utilities/planning";
 // Imports Angular, which generate.mjs stubs: only this plain function is used.
 import { suggestionDiff } from "genbeya/src/client/app/features/pulls/comment-dialog";
 import { execFileSync } from "node:child_process";
@@ -35,7 +36,7 @@ import { join } from "node:path";
 
 export interface Case {
   readonly id: string;
-  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative" | "file.fragment" | "pull.parse" | "pull.edit" | "pull.write" | "pull.approvals" | "pull.misc" | "lines.authors" | "pull.suggestion";
+  readonly kind: "settings.parse" | "task.parse" | "task.update" | "page.toggle" | "task.toggle" | "collate" | "file.tree" | "wiki.tree" | "people.merge" | "handle.slug" | "collate.full" | "areas.parse" | "remote.parse" | "remote.same" | "area.of" | "collate.base" | "task.changes" | "search.area" | "search.excerpt" | "link.parse" | "link.format" | "web.url" | "task.comment" | "task.new" | "task.nextId" | "task.spelling" | "task.template" | "suggest.mentions" | "suggest.references" | "suggest.dates" | "page.name" | "link.relative" | "file.fragment" | "pull.parse" | "pull.edit" | "pull.write" | "pull.approvals" | "pull.misc" | "lines.authors" | "pull.suggestion" | "plan.tasks" | "plan.timelog" | "plan.format";
   readonly input: Record<string, any>;
 }
 
@@ -181,6 +182,37 @@ function run(c: Case): unknown {
       return { output: [...i.strings].sort((a: string, b: string) => a.localeCompare(b)) };
     case "file.tree":
       return { output: buildFileTree(i.files) };
+    case "plan.tasks": {
+      // A project's tasks as planning sees them: effort, dependencies, the schedule, the calendar.
+      const parsed = i.files.map((f: any) => tasks.parse(f.path, f.content, "hash", i.taskRoot));
+      const plan = planning.planTasks(parsed);
+      const dependencies = planning.dependenciesOf(plan, i.statuses);
+      const schedule = planning.scheduleOf(plan, dependencies, i.statuses);
+      const map = (m: ReadonlyMap<string, unknown>) => Object.fromEntries(m);
+      return {
+        output: sorted({
+          plan,
+          effort: plan.map((t) => planning.effortOf(t, t.status === i.statuses.at(-1))),
+          durations: plan.map((t) => planning.durationOf(t)),
+          dependencies: { waitsFor: map(dependencies.waitsFor), blocks: map(dependencies.blocks), problems: map(dependencies.problems), states: map(dependencies.states) },
+          schedule,
+          finishes: schedule.tasks.map((t) => planning.workdayDate(i.today, t.earlyFinish, i.calendar)),
+          milestones: plan.map((t) => [planning.milestoneDue(t, i.calendar)?.name ?? null, planning.milestoneProblem(t, i.calendar)]),
+        }),
+      };
+    }
+    case "plan.timelog":
+      // A description's time log read, and an entry added to it.
+      return { output: sorted({ log: planning.timeLogOf(i.body), added: i.entries.map((e: any) => planning.addTimeEntry(i.body, e)), lines: i.entries.map((e: any) => planning.timeEntryLine(e)) }) };
+    case "plan.format":
+      return {
+        output: {
+          effort: i.values.map((v: any) => planning.parseEffort(v)),
+          hours: i.numbers.map((n: number) => [planning.formatEffort(n), planning.formatVariance(n), planning.formatDays(n)]),
+          workdays: i.days.map((d: any) => planning.workdayDate(d.today, d.days, i.calendar)),
+          isWorkday: i.dates.map((d: string) => planning.isWorkday(d, i.calendar)),
+        },
+      };
     case "pull.suggestion":
       // The diff block of a suggestion: the selected lines removed, the edited ones added.
       return { output: i.pairs.map(([before, after]: [string, string]) => suggestionDiff(before, after)) };
