@@ -15,6 +15,8 @@ class TaskCard extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.showEpic = true,
+    this.blockedBy,
+    this.critical = false,
   });
 
   final Task task;
@@ -25,6 +27,12 @@ class TaskCard extends StatelessWidget {
   /// **Move to…**, in the list; on the board a long press drags instead.
   final VoidCallback? onLongPress;
   final bool showEpic;
+
+  /// The unfinished tasks it waits for, while it is blocked ([[GM-18]]).
+  final List<String>? blockedBy;
+
+  /// On the critical path: a day late here is a day late for the end.
+  final bool critical;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +68,32 @@ class TaskCard extends StatelessWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
+                  if (blockedBy case final blockers?) ...[
+                    const SizedBox(width: 6),
+                    Tooltip(
+                      message: 'Blocked by ${blockers.join(', ')}',
+                      child: Icon(
+                        Icons.lock_outline,
+                        key: const ValueKey('blocked'),
+                        size: 14,
+                        color: scheme.onSurfaceVariant,
+                        semanticLabel: 'Blocked',
+                      ),
+                    ),
+                  ],
+                  if (critical) ...[
+                    const SizedBox(width: 6),
+                    Tooltip(
+                      message: 'On the critical path: a day late here is a day late for the end',
+                      child: Icon(
+                        Icons.priority_high,
+                        key: const ValueKey('critical'),
+                        size: 14,
+                        color: scheme.error,
+                        semanticLabel: 'Critical',
+                      ),
+                    ),
+                  ],
                   const Spacer(),
                   if (task.assignee.isNotEmpty)
                     PersonAvatar(name: assigneeName),

@@ -32,6 +32,8 @@ Every story that is built has a test that follows its steps ([[GM-32]]): a widge
 | US-10 | `test/stories/us_10_tick_checklist_test.dart` |
 | US-11 | `test/stories/us_11_capture_task_test.dart` |
 | US-12 | `test/stories/us_12_answer_comment_test.dart` |
+| US-7 | the board's marks in `test/stories/us_13_log_time_test.dart`; the plan context and history in `test/repository_session_test.dart` and `test/desktop_layout_test.dart` (the macros render in the kit, `tool/build_kit/test.mjs`); deepening for a burndown is open in [[GM-18]] |
+| US-13 | `test/stories/us_13_log_time_test.dart` |
 | US-14 | `test/stories/us_14_reassign_test.dart` |
 | US-15 | `test/stories/us_15_fix_typo_test.dart` (the editor opens at the top until [[Kit additions#5-open-the-editor-where-the-reader-is]]) |
 | US-16 | `test/stories/us_16_meeting_notes_test.dart` |

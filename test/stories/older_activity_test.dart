@@ -27,6 +27,12 @@ FileRevision revision(
 
 /// Scrolls the task to its end, where the activity is, clear of the composer.
 Future<void> reach(WidgetTester tester, Finder finder) async {
+  // The list builds what is near the screen: scroll until it is built.
+  await tester.scrollUntilVisible(
+    finder,
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
   final list = find
       .ancestor(of: finder, matching: find.byType(Scrollable))
       .first;

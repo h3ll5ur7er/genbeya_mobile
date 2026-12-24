@@ -8,6 +8,7 @@ import '../contracts/model.dart';
 import '../engines/checkbox_engine.dart';
 import '../engines/js.dart';
 import '../engines/task_engine.dart';
+import '../engines/time_log.dart';
 import 'content_writer.dart';
 import 'repository_model.dart';
 import 'repository_session.dart';
@@ -108,6 +109,36 @@ class TaskWriter {
     await writer.write(state, {path: content}, 'Create $id: ${valid.title}');
     await session.load();
     return _tasks.parse(path, content, fileHash(content), settings.taskRoot);
+  }
+
+  /// [task] with [hours] spent on [note] added last to its time log,
+  /// signed as comments are and dated today, and its `remaining` set to
+  /// [remaining] when given (desktop's `logTime`, an ordinary update).
+  Future<Task> logTime(
+    Task task, {
+    required num hours,
+    String note = '',
+    String? remaining,
+    DateTime? now,
+  }) {
+    final day = now ?? DateTime.now();
+    final date =
+        '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    final body = addTimeEntry(task.body, (
+      date: date,
+      author: commentAuthor(),
+      hours: hours,
+      note: note,
+    ));
+    return update(
+      task,
+      task.toInput().copyWith(
+        body: body,
+        fields: remaining == null
+            ? null
+            : {...task.fields, 'remaining': remaining},
+      ),
+    );
   }
 
   /// The name comments are signed with: the clone's Git name, as desktop's

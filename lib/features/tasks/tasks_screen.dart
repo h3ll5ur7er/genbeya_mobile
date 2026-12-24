@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../contracts/model.dart';
 import '../../managers/repository_model.dart';
+import '../../managers/plan.dart';
 import '../../managers/repository_session.dart';
 import '../../managers/task_views.dart';
 import '../../contracts/clones.dart';
@@ -157,8 +158,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           ]
         : allColumns;
     final editable = widget.record != null;
+    final planning = planningOf(state);
     Widget card(Task task, {bool showEpic = true}) {
       final shownCard = TaskCard(
+        blockedBy: planning.shown ? blockedBy(planning, task.id) : null,
+        critical:
+            planning.shown &&
+            (planning.scheduled[task.id.toUpperCase()]?.critical ?? false),
         task: task,
         settings: settings,
         assigneeName: _nameOf(task.assignee, byHandle, identify),

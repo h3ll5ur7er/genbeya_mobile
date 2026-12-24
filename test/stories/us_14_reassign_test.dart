@@ -39,7 +39,13 @@ void main() {
         what: 'the priority',
       );
 
-      await tester.tap(find.text('Estimate'));
+      // The field, not the planning section's number of the same name.
+      await tester.tap(
+        find.ancestor(
+          of: find.text('Estimate'),
+          matching: find.byType(ListTile),
+        ),
+      );
       await Story.settle(tester);
       await tester.enterText(find.byType(TextField).last, '2d');
       await tester.tap(find.text('Save'));

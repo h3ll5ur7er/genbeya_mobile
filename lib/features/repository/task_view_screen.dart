@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../access/kit/kit_host.dart';
 import '../../contracts/clones.dart';
 import '../../contracts/model.dart';
+import '../../engines/time_log.dart' show parseEffort;
+import '../../managers/plan.dart';
 import '../../managers/repository_session.dart';
 import '../../managers/task_views.dart';
 import '../../engines/js.dart';
@@ -13,9 +15,11 @@ import '../../managers/task_writer.dart';
 import '../kit/kit_view.dart';
 import '../../engines/task_engine.dart';
 import '../tasks/comment_composer.dart';
+import '../tasks/log_time_sheet.dart';
 import '../tasks/task_edit_screen.dart';
 import '../tasks/task_editing.dart';
 import '../tasks/task_pickers.dart';
+import '../tasks/task_plan_section.dart';
 import 'links.dart';
 import 'older_history.dart';
 import 'share_menu.dart';
@@ -146,6 +150,39 @@ class _TaskViewScreenState extends ConsumerState<TaskViewScreen> {
   /// A property change: the whole task with [patch] applied, as desktop sends it.
   void _patch(TaskInput Function(TaskInput input) patch) =>
       _change((tasks, task) => tasks.update(task, patch(task.toInput())));
+
+  /// **Log time**: an entry in the time log and, when the project tracks
+  /// it, the remaining effort ([[GM-18]]).
+  Future<void> _logTime() async {
+    final settings = widget.session.state!.settings;
+    final logged = await showLogTime(
+      context,
+      remaining: parseEffort(_task.fields['remaining']),
+      tracksRemaining: settings.fields.any((f) => f.name == 'remaining'),
+    );
+    if (logged == null || !mounted) return;
+    await _change(
+      (tasks, task) => tasks.logTime(
+        task,
+        hours: logged.hours,
+        note: logged.note,
+        remaining: logged.remaining,
+      ),
+    );
+  }
+
+  /// A task this one waits for or blocks.
+  void _openTask(String id) {
+    final task = widget.session.state!.tasks
+        .where((t) => t.id.toUpperCase() == id.toUpperCase())
+        .firstOrNull;
+    if (task == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TaskViewScreen(session: widget.session, task: task),
+      ),
+    );
+  }
 
   Future<void> _edit() async {
     final saved = await Navigator.of(context).push<Task>(
@@ -422,6 +459,13 @@ class _TaskViewScreenState extends ConsumerState<TaskViewScreen> {
                         final value => jsText(value),
                       }),
                     ),
+                TaskPlanSection(
+                  task: task,
+                  planning: planningOf(state),
+                  settings: settings,
+                  onLogTime: editable ? _logTime : null,
+                  onOpenTask: _openTask,
+                ),
                 const Divider(height: 1),
                 SizedBox(
                   height: _height,
